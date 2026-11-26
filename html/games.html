@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Information</title>
+    <link rel="stylesheet" href="../css/dashboard.css?v=logo1">
+<script src="../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="games">
+<header class="dashboard-header">
+    <div class="header-content">
+        <h1 class="header-title">Game Information</h1>
+        <div class="header-right">
+            <span class="welcome-text">Welcome, <strong id="username">Player</strong>!</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+<main class="dashboard-main">
+    <div class="dashboard-container">
+        <section class="hero-section"><div class="hero-content">
+            <div class="hero-icon">📅</div>
+            <h2 class="hero-title">Game Information</h2>
+            <p class="hero-subtitle">View schedule, previous games, scores, and results</p>
+        </div></section>
+        <div class="glass-card">
+            <h3 class="section-title">Game Schedule</h3>
+            <table class="data-table"><thead><tr><th>Date</th><th>Match</th><th>Venue</th><th>Status</th></tr></thead><tbody id="upcoming"></tbody></table>
+        </div>
+        <div class="glass-card">
+            <h3 class="section-title">Previous Games / Results</h3>
+            <table class="data-table"><thead><tr><th>Date</th><th>Match</th><th>Score</th><th>Result</th></tr></thead><tbody id="previous"></tbody></table>
+        </div>
+    </div>
+</main>
+<footer class="dashboard-footer"><p>&copy; Caraga State University 2025 - Volleyball Management System</p></footer>
+<script src="../javascript/player.js?v=live1"></script>
+<script src="../javascript/player-games.js"></script>
+<script src="../javascript/disable_back.js"></script>
+</body>
+</html>

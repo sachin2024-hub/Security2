@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Team</title>
+    <link rel="stylesheet" href="../css/dashboard.css?v=logo1">
+<script src="../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="team">
+<header class="dashboard-header">
+    <div class="header-content">
+        <h1 class="header-title">My Team</h1>
+        <div class="header-right">
+            <span class="welcome-text">Welcome, <strong id="username">Player</strong>!</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+<main class="dashboard-main">
+    <div class="dashboard-container">
+        <section class="hero-section"><div class="hero-content">
+            <div class="hero-icon">👥</div>
+            <h2 class="hero-title">My Team</h2>
+            <p class="hero-subtitle">View your team, coach, teammates, ranking, and performance</p>
+        </div></section>
+        <div class="stats-grid" id="team-stats"></div>
+        <div class="glass-card">
+            <h3 class="section-title">Teammates</h3>
+            <table class="data-table"><thead><tr><th>Jersey</th><th>Name</th><th>Position</th><th>Status</th></tr></thead><tbody id="mates"></tbody></table>
+        </div>
+    </div>
+</main>
+<footer class="dashboard-footer"><p>&copy; Caraga State University 2025 - Volleyball Management System</p></footer>
+<script src="../javascript/player.js?v=live1"></script>
+<script src="../javascript/player-team.js?v=live1"></script>
+<script src="../javascript/disable_back.js"></script>
+</body>
+</html>

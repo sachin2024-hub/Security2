@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Request Management</title>
+<link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+<link rel="stylesheet" href="../css/delete-requests.css?v=list4">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="delete-requests">
+<div class="layout">
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <img src="../../images/logo.jpg" alt="CSU">
+    <h2>CSU Volleyball System</h2>
+    <span class="role-badge">Super Administrator</span>
+  </div>
+  <nav class="sidebar-nav" id="sidebar-nav"></nav>
+</aside>
+<div class="main">
+<header class="topbar">
+  <h1>Request Management</h1>
+  <div><button class="btn btn-primary" onclick="logout()">Logout</button></div>
+</header>
+<main class="page">
+  <div id="alert-box"></div>
+
+  <!-- Summary cards (also the status tabs) -->
+  <div class="rm-stats">
+    <button type="button" class="rm-tab s-pending active" onclick="tab(this,'pending')">
+      <span class="rm-stat-icon"><i class="fa-solid fa-clock"></i></span>
+      <span class="rm-stat-text"><b data-count="pending">&ndash;</b><span>Pending</span></span>
+    </button>
+    <button type="button" class="rm-tab s-approved" onclick="tab(this,'approved')">
+      <span class="rm-stat-icon"><i class="fa-solid fa-circle-check"></i></span>
+      <span class="rm-stat-text"><b data-count="approved">&ndash;</b><span>Approved</span></span>
+    </button>
+    <button type="button" class="rm-tab s-rejected" onclick="tab(this,'rejected')">
+      <span class="rm-stat-icon"><i class="fa-solid fa-circle-xmark"></i></span>
+      <span class="rm-stat-text"><b data-count="rejected">&ndash;</b><span>Rejected</span></span>
+    </button>
+    <button type="button" class="rm-tab s-cancelled" onclick="tab(this,'cancelled')">
+      <span class="rm-stat-icon"><i class="fa-solid fa-ban"></i></span>
+      <span class="rm-stat-text"><b data-count="cancelled">&ndash;</b><span>Cancelled</span></span>
+    </button>
+    <button type="button" class="rm-tab s-all" onclick="tab(this,'all')">
+      <span class="rm-stat-icon"><i class="fa-solid fa-layer-group"></i></span>
+      <span class="rm-stat-text"><b data-count="all">&ndash;</b><span>All requests</span></span>
+    </button>
+  </div>
+
+  <!-- Request list -->
+  <section class="rm-panel">
+    <div class="rm-panel-head">
+      <div>
+        <h2 id="rm-title">Pending requests</h2>
+        <p id="rm-sub">These are waiting for your decision.</p>
+      </div>
+      <label class="rm-filter">
+        <i class="fa-solid fa-filter"></i>
+        <select id="type-filter" onchange="load(cur,1)" aria-label="Request type">
+          <option value="">All Request Types</option>
+          <option value="delete">Delete</option>
+          <option value="block">Block</option>
+          <option value="unblock">Unblock</option>
+        </select>
+      </label>
+    </div>
+    <div id="req-cards"></div>
+    <div class="rm-panel-foot"><div id="pager" class="pager"></div></div>
+  </section>
+
+</main>
+<footer class="panel-footer">&copy; Caraga State University 2025</footer>
+</div>
+</div>
+<script src="../javascript/common.js?v=audit1"></script>
+<script src="../../javascript/confirm-password.js?v=delreq2"></script>
+<script src="../javascript/delete-requests.js?v=list4"></script>
+</body>
+</html>

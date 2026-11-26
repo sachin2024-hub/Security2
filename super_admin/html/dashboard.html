@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Super Admin Dashboard</title>
+    <link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        /* Stat Cards */
+        .dash-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .dash-stat {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.25rem 1.3rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,.06);
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            border: 1px solid #f1f5f9;
+            transition: transform .2s, box-shadow .2s;
+            position: relative;
+            overflow: hidden;
+        }
+        a.dash-stat { text-decoration: none; color: inherit; cursor: pointer; }
+        a.dash-stat:focus-visible { outline: 3px solid rgba(249,115,22,.45); outline-offset: 2px; }
+        .dash-stat:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 32px rgba(0,0,0,.1);
+        }
+        .dash-stat::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 4px; height: 100%;
+            border-radius: 16px 0 0 16px;
+        }
+        .dash-stat.s-purple::after { background: linear-gradient(180deg,#F97316,#EA580C); }
+        .dash-stat.s-green::after  { background: linear-gradient(180deg,#16a34a,#4ade80); }
+        .dash-stat.s-red::after    { background: linear-gradient(180deg,#dc2626,#f87171); }
+        .dash-stat.s-amber::after  { background: linear-gradient(180deg,#d97706,#fbbf24); }
+        .dash-stat.s-blue::after   { background: linear-gradient(180deg,#2563eb,#60a5fa); }
+        .dash-stat.s-rose::after   { background: linear-gradient(180deg,#e11d48,#fb7185); }
+        .dash-stat-icon {
+            width: 46px; height: 46px;
+            border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+        .s-purple .dash-stat-icon { background: #FFF7ED; color: #F97316; }
+        .s-green  .dash-stat-icon { background: #dcfce7; color: #16a34a; }
+        .s-red    .dash-stat-icon { background: #fee2e2; color: #dc2626; }
+        .s-amber  .dash-stat-icon { background: #fef3c7; color: #d97706; }
+        .s-blue   .dash-stat-icon { background: #dbeafe; color: #2563eb; }
+        .s-rose   .dash-stat-icon { background: #ffe4e6; color: #e11d48; }
+        .dash-stat-body { flex: 1; min-width: 0; }
+        .dash-stat-val {
+            font-size: 1.7rem;
+            font-weight: 800;
+            color: #1e293b;
+            line-height: 1;
+            margin-bottom: .2rem;
+        }
+        .dash-stat-lbl {
+            font-size: .7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .5px;
+            color: #94a3b8;
+        }
+        /* Bottom row */
+        .dash-bottom {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        @media (max-width: 768px) { .dash-bottom { grid-template-columns: 1fr; } }
+        /* Cards */
+        .dash-card {
+            background: #fff;
+            border-radius: 16px;
+            padding: 1.4rem;
+            box-shadow: 0 4px 20px rgba(0,0,0,.06);
+            border: 1px solid #f1f5f9;
+        }
+        .dash-card-title {
+            font-size: .8rem;
+            font-weight: 800;
+            letter-spacing: .5px;
+            text-transform: uppercase;
+            color: #F97316;
+            margin-bottom: 1rem;
+            padding-bottom: .6rem;
+            border-bottom: 1px solid #FFEDD5;
+        }
+        /* Quick Actions */
+        .quick-actions {
+            display: flex;
+            flex-direction: column;
+            gap: .55rem;
+        }
+        .qa-item {
+            display: flex;
+            align-items: center;
+            gap: .85rem;
+            padding: .7rem .9rem;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #1e293b;
+            background: #FFF7ED;
+            border: 1px solid #FFEDD5;
+            transition: all .18s;
+            font-size: .85rem;
+            font-weight: 600;
+        }
+        .qa-item:hover {
+            background: #F97316;
+            color: #fff;
+            border-color: transparent;
+            transform: translateX(4px);
+        }
+        .qa-item:hover .qa-icon { background: rgba(255,255,255,.2); color: #fff; }
+        .qa-icon {
+            width: 34px; height: 34px;
+            border-radius: 9px;
+            background: #FFEDD5;
+            color: #F97316;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .9rem;
+            flex-shrink: 0;
+            transition: all .18s;
+        }
+        .qa-badge {
+            margin-left: auto;
+            background: #dc2626;
+            color: #fff;
+            font-size: .68rem;
+            font-weight: 700;
+            padding: .15rem .45rem;
+            border-radius: 20px;
+            min-width: 20px;
+            text-align: center;
+        }
+        /* Info panel */
+        .dash-info { display: flex; flex-direction: column; gap: .55rem; }
+        .info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: .75rem;
+            padding: .7rem .9rem;
+            border-radius: 12px;
+            background: #f8fafc;
+            border: 1px solid #f1f5f9;
+        }
+        .info-icon {
+            width: 32px; height: 32px;
+            border-radius: 8px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: .85rem;
+            flex-shrink: 0;
+        }
+        .info-icon.purple { background: #FFF7ED; color: #F97316; }
+        .info-icon.green  { background: #dcfce7; color: #16a34a; }
+        .info-icon.amber  { background: #fef3c7; color: #d97706; }
+        .info-row-body { flex: 1; }
+        .info-row-title { font-size: .82rem; font-weight: 700; color: #1e293b; margin-bottom: .1rem; }
+        .info-row-desc  { font-size: .75rem; color: #64748b; line-height: 1.4; }
+    </style>
+<script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="dashboard">
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU">
+                <h2>CSU Volleyball System</h2><span class="role-badge">Super Administrator</span>
+            </div>
+            <nav class="sidebar-nav" id="sidebar-nav"></nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <h1>Dashboard</h1>
+                <div>
+                    <button class="btn btn-primary" onclick="logout()">Logout</button>
+                </div>
+            </header>
+            <main class="page">
+
+                <!-- Stat Cards -->
+                <div class="dash-stats">
+                    <a class="dash-stat s-purple" href="players.html" title="View Total Players">
+                        <div class="dash-stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="dash-stat-body">
+                            <div class="dash-stat-val" id="total-players">&#8212;</div>
+                            <div class="dash-stat-lbl">Total Players</div>
+                        </div>
+                    </a>
+                    <a class="dash-stat s-green" href="players.html?status=active" title="View Active Players">
+                        <div class="dash-stat-icon"><i class="fa-solid fa-user-check"></i></div>
+                        <div class="dash-stat-body">
+                            <div class="dash-stat-val" id="active-players">&#8212;</div>
+                            <div class="dash-stat-lbl">Active Players</div>
+                        </div>
+                    </a>
+                    <a class="dash-stat s-red" href="players.html?status=injured" title="View Injured Players">
+                        <div class="dash-stat-icon"><i class="fa-solid fa-hospital-user"></i></div>
+                        <div class="dash-stat-body">
+                            <div class="dash-stat-val" id="injured-players">&#8212;</div>
+                            <div class="dash-stat-lbl">Injured Players</div>
+                        </div>
+                    </a>
+                    <a class="dash-stat s-amber" href="teams.html" title="View Team Ranking">
+                        <div class="dash-stat-icon"><i class="fa-solid fa-trophy"></i></div>
+                        <div class="dash-stat-body">
+                            <div class="dash-stat-val" id="team-ranking">&#8212;</div>
+                            <div class="dash-stat-lbl">Team Ranking</div>
+                        </div>
+                    </a>
+                    <a class="dash-stat s-blue" href="statistics.html" title="View Win Rate">
+                        <div class="dash-stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="dash-stat-body">
+                            <div class="dash-stat-val" id="win-rate">&#8212;</div>
+                            <div class="dash-stat-lbl">Win Rate</div>
+                        </div>
+                    </a>
+                    <a class="dash-stat s-rose" href="statistics.html#tstats" title="View W-L Record">
+                        <div class="dash-stat-icon"><i class="fa-solid fa-bullseye"></i></div>
+                        <div class="dash-stat-body">
+                            <div class="dash-stat-val" id="overall-record">&#8212;</div>
+                            <div class="dash-stat-lbl">W-L Record</div>
+                        </div>
+                    </a>
+                </div>
+
+                <!-- Bottom Row -->
+                <div class="dash-bottom">
+                    <!-- Quick Actions -->
+                    <div class="dash-card">
+                        <div class="dash-card-title"><i class="fa-solid fa-bolt" style="margin-right:.4rem"></i>Quick Actions</div>
+                        <div class="quick-actions">
+                            <a href="registrations.html" class="qa-item">
+                                <div class="qa-icon"><i class="fa-solid fa-user-plus"></i></div>
+                                Pending Registrations
+                                <span class="qa-badge" id="pending-reg" hidden>0</span>
+                            </a>
+                            <a href="delete-requests.html" class="qa-item">
+                                <div class="qa-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                                Admin Requests
+                                <span class="qa-badge" id="pending-del" hidden>0</span>
+                            </a>
+                            <a href="players.html" class="qa-item">
+                                <div class="qa-icon"><i class="fa-solid fa-person-running"></i></div>
+                                Player Management
+                            </a>
+                            <a href="teams.html" class="qa-item">
+                                <div class="qa-icon"><i class="fa-solid fa-people-group"></i></div>
+                                Team Management
+                            </a>
+                            <a href="announcements.html" class="qa-item">
+                                <div class="qa-icon"><i class="fa-solid fa-bullhorn"></i></div>
+                                Announcements
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Admin Capabilities -->
+                    <div class="dash-card">
+                        <div class="dash-card-title"><i class="fa-solid fa-shield-halved" style="margin-right:.4rem"></i>Admin Capabilities</div>
+                        <div class="dash-info">
+                            <div class="info-row">
+                                <div class="info-icon purple"><i class="fa-solid fa-users-gear"></i></div>
+                                <div class="info-row-body">
+                                    <div class="info-row-title">Full Account Control</div>
+                                    <div class="info-row-desc">Approve, reject, block or unblock any user, admin, or super admin account.</div>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-icon green"><i class="fa-solid fa-volleyball"></i></div>
+                                <div class="info-row-body">
+                                    <div class="info-row-title">Player &amp; Team Management</div>
+                                    <div class="info-row-desc">Add, update, or remove players and manage team rosters and statistics.</div>
+                                </div>
+                            </div>
+                            <div class="info-row">
+                                <div class="info-icon amber"><i class="fa-solid fa-sliders"></i></div>
+                                <div class="info-row-body">
+                                    <div class="info-row-title">System Settings</div>
+                                    <div class="info-row-desc">Configure privileges, manage logs, and control all system-wide settings.</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+            <footer class="panel-footer">&copy; Caraga State University 2025 - Super Administrator</footer>
+        </div>
+    </div>
+    <script src="../javascript/common.js?v=audit1"></script>
+    <script src="../javascript/dashboard.js?v=reqfix1"></script>
+</body>
+</html>

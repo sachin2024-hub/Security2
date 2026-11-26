@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Security Questions</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/auth-question.css?v=layout2">
+</head>
+<body>
+    <header>
+     <div class="container">
+        <div class="brand">
+          <img src="../images/Caraga_State.png" alt="Caraga State University" class="brand-mark" />
+          <img src="../images/Caraga.png" alt="Caraga State University" class="brand-text" />
+        </div>
+        <nav class="nav">
+          <a href="home.html">Home</a>
+          <a href="login.html">Login</a>
+          <a href="register.html">Register</a>
+        </nav>
+    </div>
+     </header>
+
+    <div class="forgot-password">
+        <h1>🔒 Security Questions</h1>
+        <p class="forgot-subtitle">Select the security questions you registered, then enter your answers to verify your identity.</p>
+
+        <form action="" method="" name="authForm" novalidate>
+
+            <div class="user-info-row">
+                <div class="info-column">
+                    <label>ID Number:</label>
+                    <div class="masked-display">
+                        <span id="idDisplay">********</span>
+                        <button type="button" class="reveal-btn" id="toggleId" aria-label="Show ID Number">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="info-column">
+                    <label>Username:</label>
+                    <div class="masked-display">
+                        <span id="usernameDisplay">********</span>
+                        <button type="button" class="reveal-btn" id="toggleUsername" aria-label="Show Username">
+                            <i class="fa-solid fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="questions-row">
+                <div class="question-column">
+                    <label for="securityQuestion">Security Question 1:</label>
+                    <select name="securityQuestion" id="securityQuestion">
+                        <option value="">-- Select a question --</option>
+                        <option value="petName">What is the name of your pet?</option>
+                        <option value="hobby">What's your favorite hobby?</option>
+                        <option value="travel">What's your favorite place you've visited?</option>
+                        <option value="music">Who's your favorite artist or band?</option>
+                        <option value="movies">Do you enjoy movies or TV shows?</option>
+                    </select>
+                    <div id="questionError" class="error-message"></div>
+                </div>
+                <div class="question-column">
+                    <label for="securityQuestion2">Security Question 2:</label>
+                    <select name="securityQuestion2" id="securityQuestion2">
+                        <option value="">-- Select a question --</option>
+                        <option value="petName">What is the name of your pet?</option>
+                        <option value="hobby">What's your favorite hobby?</option>
+                        <option value="travel">What's your favorite place you've visited?</option>
+                        <option value="music">Who's your favorite artist or band?</option>
+                        <option value="movies">Do you enjoy movies or TV shows?</option>
+                    </select>
+                    <div id="questionError2" class="error-message"></div>
+                </div>
+                <div class="question-column">
+                    <label for="securityQuestion3">Security Question 3:</label>
+                    <select name="securityQuestion3" id="securityQuestion3">
+                        <option value="">-- Select a question --</option>
+                        <option value="petName">What is the name of your pet?</option>
+                        <option value="hobby">What's your favorite hobby?</option>
+                        <option value="travel">What's your favorite place you've visited?</option>
+                        <option value="music">Who's your favorite artist or band?</option>
+                        <option value="movies">Do you enjoy movies or TV shows?</option>
+                    </select>
+                    <div id="questionError3" class="error-message"></div>
+                </div>
+            </div>
+
+            <!-- Answers - All 3 answers side by side in columns -->
+            <div class="answers-row">
+                <div class="answer-column">
+                    <label for="securityAnswer">Your Answer:</label>
+                    <input type="password" name="securityAnswer" id="securityAnswer" placeholder="Enter your answer">
+                    <div id="answerError" class="error-message"></div>
+                </div>
+                <div class="answer-column">
+                    <label for="securityAnswer2">Your Answer:</label>
+                    <input type="password" name="securityAnswer2" id="securityAnswer2" placeholder="Enter your answer">
+                    <div id="answerError2" class="error-message"></div>
+                </div>
+                <div class="answer-column">
+                    <label for="securityAnswer3">Your Answer:</label>
+                    <input type="password" name="securityAnswer3" id="securityAnswer3" placeholder="Enter your answer">
+                    <div id="answerError3" class="error-message"></div>
+                </div>
+            </div>
+
+            <!-- Success/Error Message -->
+            <div id="message" class="message"></div>
+
+            <div class="button-container">
+                <button type="button" id="prevBtn" class="prev-btn">Previous</button>
+                <button type="submit">Verify Identity</button>
+            </div>
+        </form>
+    </div>
+
+    <footer>&copy;Caraga State University 2025</footer>
+
+    <script src="../javascript/auth-questions.js?v=mask2"></script>
+</body>
+</html>

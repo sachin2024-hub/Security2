@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Privileges</title>
+    <link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .page-hero{background:linear-gradient(135deg,#0F172A 0%,#0F172A 60%,#020617 100%);border-radius:20px;padding:1.6rem 2rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;overflow:hidden;box-shadow:0 14px 40px rgba(15,23,42,.22)}
+        .page-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05)}
+        .page-hero::after{content:'';position:absolute;bottom:-70px;left:25%;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.04)}
+        .page-hero-left{position:relative;z-index:1}
+        .page-hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:.25rem}
+        .page-hero-title{font-size:1.45rem;font-weight:800;color:#fff;margin-bottom:.3rem;line-height:1.2}
+        .page-hero-sub{font-size:.82rem;color:rgba(255,255,255,.75)}
+        .page-hero-pills{position:relative;z-index:1;display:flex;gap:.65rem;flex-wrap:wrap}
+        .hero-pill{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:.5rem .9rem;text-align:center}
+        .hero-pill .pv{font-size:1.3rem;font-weight:800;color:#fff;display:block}
+        .hero-pill .pl{font-size:.62rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:rgba(255,255,255,.7)}
+        .priv-main-card{background:#fff;border-radius:18px;box-shadow:0 4px 24px rgba(0,0,0,.07);border:1px solid #f1f5f9;overflow:hidden}
+        .priv-card-head{padding:1.1rem 1.5rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:.6rem}
+        .head-icon{width:36px;height:36px;border-radius:10px;background:#FFF7ED;color:#F97316;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .priv-card-head h3{font-size:.95rem;color:#1e293b;font-weight:700}
+        .priv-search-bar{padding:1rem 1.5rem;background:#f8fafc;border-bottom:1px solid #f1f5f9;display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
+        .priv-search-wrap{display:flex;align-items:center;gap:.5rem;flex:1;min-width:200px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:.45rem .75rem;transition:border-color .15s,box-shadow .15s}
+        .priv-search-wrap:focus-within{border-color:#0F172A;box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+        .priv-search-wrap i{color:#94a3b8;font-size:.85rem}
+        .priv-search-wrap input{border:none;outline:none;font-size:.84rem;background:transparent;width:100%;color:#1e293b}
+        .btn-search{display:inline-flex;align-items:center;gap:.4rem;background:rgba(15,23,42,.18);color:#0F172A;border:none;border-radius:10px;padding:.52rem 1.1rem;font-size:.83rem;font-weight:700;cursor:pointer;transition:opacity .18s,transform .18s}
+        .btn-search:hover{opacity:.9;transform:translateY(-1px)}
+        .priv-grid-wrap{padding:1.25rem 1.5rem}
+        .priv-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:1rem}
+        .priv-empty{text-align:center;color:#94a3b8;padding:2.5rem 1rem;font-size:.9rem}
+        .priv-card{background:#fff;border:1px solid #FFEDD5;border-radius:16px;padding:1.1rem 1.2rem;display:flex;flex-direction:column;gap:.9rem;box-shadow:0 4px 16px rgba(15,23,42,.06);transition:transform .18s,box-shadow .18s,border-color .18s}
+        .priv-card:hover{transform:translateY(-3px);box-shadow:0 12px 32px rgba(90,58,122,.13);border-color:#c4b5fd}
+        .priv-card-top{display:flex;align-items:flex-start;gap:.75rem}
+        .priv-avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0F172A,#F97316);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.92rem;flex-shrink:0;letter-spacing:.5px}
+        .priv-card-meta{flex:1;min-width:0}
+        .priv-card-meta b{display:block;color:#1e293b;font-size:.95rem;font-weight:700;margin-bottom:.15rem}
+        .priv-card-meta .meta-id{font-size:.74rem;color:#F97316;font-weight:600}
+        .priv-card-meta .meta-email{font-size:.74rem;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:.08rem}
+        .priv-meter{display:flex;flex-direction:column;gap:.35rem}
+        .priv-meter-bar{height:7px;background:#FFEDD5;border-radius:99px;overflow:hidden}
+        .priv-meter-bar span{display:block;height:100%;background:linear-gradient(90deg,#0F172A,#F97316);border-radius:99px;transition:width .4s ease}
+        .priv-meter-info{display:flex;justify-content:space-between;align-items:center}
+        .priv-meter-info small{font-size:.73rem;color:#0F172A;font-weight:600}
+        .priv-meter-info .priv-pct{font-size:.73rem;color:#94a3b8}
+        .btn-set-priv{display:flex;align-items:center;justify-content:center;gap:.4rem;background:rgba(15,23,42,.18);color:#0F172A;border:none;border-radius:10px;padding:.6rem 1rem;font-size:.83rem;font-weight:700;cursor:pointer;width:100%;transition:all .18s;box-shadow:none}
+        .btn-set-priv:hover{opacity:.9;transform:translateY(-1px);background:rgba(15,23,42,.26);box-shadow:none}
+        .priv-pager{padding:.9rem 1.5rem;border-top:1px solid #f1f5f9}
+    </style>
+<script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="privileges">
+<div class="layout">
+    <aside class="sidebar">
+        <div class="sidebar-header">
+            <img src="../../images/logo.jpg" alt="CSU">
+            <h2>CSU Volleyball System</h2>
+            <span class="role-badge">Administrator</span>
+        </div>
+        <nav class="sidebar-nav" id="sidebar-nav"></nav>
+    </aside>
+    <div class="main">
+        <header class="topbar">
+            <h1>Privileges</h1>
+            <div>
+                <button class="btn btn-primary" onclick="logout()">Logout</button>
+            </div>
+        </header>
+        <main class="page">
+            <div id="alert-box"></div>
+            <div class="page-hero">
+                <div class="page-hero-left">
+                    <p class="page-hero-eyebrow">Administrator</p>
+                    <h2 class="page-hero-title"><i class="fa-solid fa-shield-halved" style="margin-right:.5rem;opacity:.85"></i>Privilege Management</h2>
+                    <p class="page-hero-sub">Assign only the privileges Super Admin gave you, and only to Administrators you created.</p>
+                </div>
+                <div class="page-hero-pills">
+                    <div class="hero-pill">
+                        <span class="pv" id="hero-total-admins">&#8212;</span>
+                        <span class="pl">Your Admins</span>
+                    </div>
+                    <div class="hero-pill">
+                        <span class="pv" id="hero-total-privs">&#8212;</span>
+                        <span class="pl">Privileges</span>
+                    </div>
+                </div>
+            </div>
+            <div class="priv-main-card">
+                <div class="priv-card-head">
+                    <div class="head-icon"><i class="fa-solid fa-user-shield"></i></div>
+                    <h3>Administrators you created</h3>
+                </div>
+                <div class="priv-search-bar">
+                    <div class="priv-search-wrap">
+                        <i class="fa-solid fa-magnifying-glass"></i>
+                        <input type="text" id="search" placeholder="Search Employee ID, name, email...">
+                    </div>
+                    <button class="btn-search" onclick="loadAdmins(1)">
+                        <i class="fa-solid fa-magnifying-glass"></i> Search
+                    </button>
+                </div>
+                <div class="priv-grid-wrap">
+                    <div class="priv-admin-grid" id="admin-grid">
+                        <p class="priv-empty">Loading administrators...</p>
+                    </div>
+                </div>
+                <div class="priv-pager">
+                    <div id="pager" class="pager"></div>
+                </div>
+            </div>
+        </main>
+        <footer class="panel-footer">&copy; Caraga State University 2025 - Administrator Panel</footer>
+    </div>
+</div>
+
+<div class="modal-overlay" id="privModal">
+    <div class="modal modal-wide priv-modal">
+        <div class="priv-modal-head">
+            <div class="priv-avatar" id="priv-avatar">AD</div>
+            <div>
+                <h3 id="priv-title">Set Privileges</h3>
+                <p class="priv-modal-sub" id="priv-sub">Toggle a permission to show or hide it on their panel.</p>
+            </div>
+        </div>
+        <form id="privForm">
+            <input type="hidden" name="id" id="priv-id">
+            <div class="priv-groups" id="priv-groups"></div>
+            <div class="priv-modal-foot">
+                <button type="submit" class="btn btn-success"><i class="fa-solid fa-floppy-disk"></i> Save Privileges</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('privModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../javascript/common.js?v=audit2"></script>
+<script src="../../javascript/confirm-password.js?v=loginpw1"></script>
+<script src="../javascript/privileges.js?v=defpriv8"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Games - Admin</title><link rel="stylesheet" href="../css/panel.css?v=reasonbox1"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"><script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="games">
+<div class="layout">
+<aside class="sidebar"><div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU"><h2>CSU Volleyball System</h2><span class="role-badge">Administrator</span></div><nav class="sidebar-nav" id="sidebar-nav"></nav></aside>
+<div class="main">
+<header class="topbar"><h1>Games</h1><div><button class="btn btn-primary" onclick="logout()">Logout</button></div></header>
+<main class="page"><div id="alert-box"></div>
+<div class="card">
+<div class="card-header"><h3>Scheduled &amp; Completed Games</h3>
+<button class="btn btn-accent" id="schedule-btn" style="display:none" onclick="openModal('scheduleModal')">+ Schedule Game</button>
+</div>
+<div class="table-wrap">
+<table class="data-table"><thead><tr><th>Date</th><th>Match</th><th>Venue</th><th>Score</th><th>Status</th><th>Actions</th></tr></thead>
+<tbody id="tbody"><tr><td colspan="6">Loading...</td></tr></tbody></table>
+</div>
+<div id="pager" class="pager"></div>
+</div>
+</main>
+<footer class="panel-footer">&copy; Caraga State University 2025 - Administrator Panel</footer>
+</div></div>
+<div class="modal-overlay" id="scheduleModal"><div class="modal"><h3>Schedule Game</h3>
+<form id="scheduleForm">
+<div class="form-group"><label>Team 1</label><select name="team1_id" id="g-t1" required></select></div>
+<div class="form-group"><label>Team 2</label><select name="team2_id" id="g-t2" required></select></div>
+<div class="form-group"><label>Date &amp; Time</label><input type="datetime-local" name="schedule_date" required></div>
+<div class="form-group"><label>Venue</label><input name="venue" placeholder="CSU Gymnasium"></div>
+<div class="action-btns" style="margin-top:1rem"><button type="submit" class="btn btn-success">Schedule</button><button type="button" class="btn btn-outline" onclick="closeModal('scheduleModal')">Cancel</button></div>
+</form></div></div>
+<div class="modal-overlay" id="scoreModal"><div class="modal"><h3>Update Score</h3>
+<form id="scoreForm"><input type="hidden" name="id" id="sc-id">
+<p id="sc-match" class="notice"></p>
+<div class="form-grid">
+<div class="form-group"><label id="sc-l1">Team 1</label><input type="number" min="0" name="team1_score" id="sc-s1" required></div>
+<div class="form-group"><label id="sc-l2">Team 2</label><input type="number" min="0" name="team2_score" id="sc-s2" required></div>
+</div>
+<label class="priv-check" style="margin:1rem 0"><input type="checkbox" name="mark_completed" id="sc-done" value="1"><span>Mark as completed</span></label>
+<div class="action-btns"><button type="submit" class="btn btn-success">Save Score</button><button type="button" class="btn btn-outline" onclick="closeModal('scoreModal')">Cancel</button></div>
+</form></div></div>
+<script src="../javascript/common.js?v=audit2"></script>
+<script src="../../javascript/confirm-password.js?v=loginpw1"></script>
+<script src="../javascript/games.js?v=everyact1"></script>
+</body></html>

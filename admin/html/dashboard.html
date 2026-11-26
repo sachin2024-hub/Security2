@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Administrator Dashboard</title>
+    <link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+
+<body data-page="dashboard">
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU">
+                <h2>CSU Volleyball System</h2><span class="role-badge">Administrator</span>
+            </div>
+            <nav class="sidebar-nav" id="sidebar-nav"></nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <h1>Dashboard</h1>
+                <div><button class="btn btn-primary"
+                        onclick="logout()">Logout</button></div>
+            </header>
+            <main class="page">
+                <div class="stats-grid">
+                    <a class="stat-card s-purple" href="statistics.html" title="View all players (Player Statistics)">
+                        <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                        <div class="stat-value" id="total-players">-</div>
+                        <div class="stat-label">Total Players</div>
+                    </a>
+                    <a class="stat-card s-green" href="statistics.html?status=active" title="View active players">
+                        <div class="stat-icon"><i class="fa-solid fa-user-check"></i></div>
+                        <div class="stat-value" id="active-players">-</div>
+                        <div class="stat-label">Active Players</div>
+                    </a>
+                    <a class="stat-card s-red" href="statistics.html?status=injured" title="View injured players">
+                        <div class="stat-icon"><i class="fa-solid fa-hospital-user"></i></div>
+                        <div class="stat-value" id="injured-players">-</div>
+                        <div class="stat-label">Injured Players</div>
+                    </a>
+                    <a class="stat-card s-amber" href="teams.html" title="View team ranking (Team Management)">
+                        <div class="stat-icon"><i class="fa-solid fa-trophy"></i></div>
+                        <div class="stat-value" id="team-ranking">-</div>
+                        <div class="stat-label">Team Ranking</div>
+                    </a>
+                    <a class="stat-card s-blue" href="statistics.html#team" title="View win rate (Team Statistics)">
+                        <div class="stat-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <div class="stat-value" id="win-rate">-</div>
+                        <div class="stat-label">Win Rate</div>
+                    </a>
+                    <a class="stat-card s-rose" href="statistics.html#records" title="View Win/Loss records">
+                        <div class="stat-icon"><i class="fa-solid fa-bullseye"></i></div>
+                        <div class="stat-value" id="overall-record">-</div>
+                        <div class="stat-label">Team Performance (W-L)</div>
+                    </a>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Quick Access</h3>
+                    </div>
+                    <div class="action-btns">
+                        <a href="registrations.html" class="btn btn-warning">Pending Registrations (<span
+                                id="pending-reg">0</span>)</a>
+                        <a href="users-players.html" class="btn btn-primary">Account Management</a>
+                        <a href="teams.html" class="btn btn-accent">Team Management</a>
+                        <a href="statistics.html" class="btn btn-outline">Statistics</a>
+                    </div>
+                </div>
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Announcements from Super Admin</h3>
+                        <a href="announcements.html" class="btn btn-outline">View all</a>
+                    </div>
+                    <div id="dash-announcements">Loading...</div>
+                </div>
+            </main>
+            <footer class="panel-footer">&copy; Caraga State University 2025 - Administrator Panel</footer>
+        </div>
+    </div>
+    <script src="../javascript/common.js?v=audit2"></script>
+    <script src="../javascript/dashboard.js?v=nav7"></script>
+</body>
+
+</html>

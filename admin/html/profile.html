@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>My Profile - Admin</title><link rel="stylesheet" href="../css/panel.css?v=reasonbox1"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"><script src="../../javascript/sidebar-toggle.js?v=1"></script>
+<style>
+.profile-wrap{display:grid;grid-template-columns:220px 1fr;gap:2rem;padding:1.5rem}
+.profile-avatar{width:160px;height:160px;border-radius:20px;object-fit:cover;display:block;margin-bottom:1rem}
+.profile-avatar-fb{background:linear-gradient(135deg,#0F172A,#F97316);color:#fff;font-size:2.6rem;font-weight:800;display:flex;align-items:center;justify-content:center}
+.profile-info p{margin:.35rem 0;color:#1e293b}
+.profile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:.9rem}
+@media(max-width:720px){.profile-wrap{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page="profile">
+<div class="layout">
+<aside class="sidebar"><div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU"><h2>CSU Volleyball System</h2><span class="role-badge">Administrator</span></div><nav class="sidebar-nav" id="sidebar-nav"></nav></aside>
+<div class="main">
+<header class="topbar"><h1>My Profile</h1><div><button class="btn btn-primary" onclick="logout()">Logout</button></div></header>
+<main class="page"><div id="alert-box"></div>
+<div class="card">
+<div class="card-header"><h3>My Profile</h3></div>
+<div class="profile-wrap">
+<div>
+<div id="photo-box"></div>
+<form id="photo-form"><input type="file" name="photo" accept="image/*" required style="margin-bottom:.6rem;max-width:100%"><button class="btn btn-primary" type="submit">Update Picture</button></form>
+</div>
+<div>
+<div class="profile-info">
+<p><b>Name:</b> <span id="p-name">-</span></p>
+<p><b>ID Number:</b> <span id="p-id">-</span></p>
+<p><b>Username:</b> <span id="p-user">-</span></p>
+<p><b>Role:</b> <span id="p-role">-</span></p>
+</div>
+<h3 style="margin:1.2rem 0 .6rem">Contact Information</h3>
+<form id="profile-form">
+<div class="profile-grid">
+<div class="form-group"><label>Email</label><input name="email" id="f-email" type="email" required></div>
+<div class="form-group"><label>Street</label><input name="street" id="f-street"></div>
+<div class="form-group"><label>Barangay</label><input name="barangay" id="f-brgy"></div>
+<div class="form-group"><label>City</label><input name="city" id="f-city"></div>
+<div class="form-group"><label>Province</label><input name="province" id="f-prov"></div>
+<div class="form-group"><label>Country</label><input name="country" id="f-country"></div>
+<div class="form-group"><label>Zip Code</label><input name="zip_code" id="f-zip"></div>
+</div>
+<button class="btn btn-primary" type="submit" style="margin-top:1rem">Save Personal Information</button>
+</form>
+<h3 style="margin:1.6rem 0 .6rem">Change Password</h3>
+<form id="password-form" data-api="../../php/profile_password.php">
+<div class="profile-grid">
+<div class="form-group"><label>Current Password</label><input type="password" name="current_password" autocomplete="current-password" required></div>
+<div class="form-group"><label>New Password</label><input type="password" name="new_password" autocomplete="new-password" required></div>
+<div class="form-group"><label>Confirm New Password</label><input type="password" name="confirm_password" autocomplete="new-password" required></div>
+</div>
+<p class="muted" style="margin:.5rem 0 0;font-size:.8rem;color:#64748b">At least 8 characters with uppercase, lowercase, number and special character.</p>
+<button class="btn btn-primary" type="submit" style="margin-top:1rem">Change Password</button>
+</form>
+</div>
+</div>
+</div>
+</main></div></div>
+<script src="../javascript/common.js?v=audit2"></script>
+<script src="../../javascript/panel-profile.js?v=1"></script>
+<script src="../../javascript/profile-password.js?v=1"></script>
+</body></html>

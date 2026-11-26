@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Statistics</title>
+<link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<link rel="stylesheet" href="../css/statistics.css?v=redesign1"><script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="statistics">
+<div class="layout">
+<aside class="sidebar"><div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU"><h2>CSU Volleyball System</h2><span class="role-badge">Super Administrator</span></div><nav class="sidebar-nav" id="sidebar-nav"></nav></aside>
+<div class="main">
+<header class="topbar"><h1>Statistics</h1><div><button class="btn btn-primary" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button></div></header>
+<main class="page">
+
+<div class="st-cards">
+  <div class="st-card">
+    <div class="st-card-ic"><i class="fa-solid fa-trophy"></i></div>
+    <div><div class="st-val" id="ov-wins">-</div><div class="st-lbl">Overall Wins</div></div>
+    <i class="fa-solid fa-trophy st-water" aria-hidden="true"></i>
+  </div>
+  <div class="st-card">
+    <div class="st-card-ic"><i class="fa-solid fa-chart-simple"></i></div>
+    <div><div class="st-val" id="ov-losses">-</div><div class="st-lbl">Overall Losses</div></div>
+    <i class="fa-solid fa-chart-simple st-water" aria-hidden="true"></i>
+  </div>
+  <div class="st-card">
+    <div class="st-card-ic"><i class="fa-solid fa-bullseye"></i></div>
+    <div><div class="st-val" id="ov-rate">-</div><div class="st-lbl">Overall Win Rate</div></div>
+    <i class="fa-solid fa-bullseye st-water" aria-hidden="true"></i>
+  </div>
+</div>
+
+<section class="st-panel">
+  <h3><i class="fa-solid fa-users"></i> Player Statistics</h3>
+  <div class="st-table-wrap"><table class="st-table">
+    <thead><tr><th>Player</th><th>Status</th><th>Games</th><th>Points</th><th>Kills</th><th>Aces</th><th>Blocks</th><th>Digs</th><th>Assists</th><th>Errors</th></tr></thead>
+    <tbody id="pstats"></tbody></table></div>
+  <div id="p-pager" class="pager"></div>
+</section>
+
+<section class="st-panel">
+  <h3><i class="fa-solid fa-chart-column"></i> Team Statistics &amp; Win/Loss Records</h3>
+  <div class="st-table-wrap"><table class="st-table">
+    <thead><tr><th>Team</th><th>Rank</th><th>Wins</th><th>Losses</th><th>Total Games</th></tr></thead>
+    <tbody id="tstats"></tbody></table></div>
+  <div id="t-pager" class="pager"></div>
+</section>
+
+<section class="st-panel">
+  <h3><i class="fa-regular fa-calendar-days"></i> Game Results</h3>
+  <div class="st-table-wrap"><table class="st-table">
+    <thead><tr><th>Date</th><th>Match</th><th>Score</th><th>Status</th></tr></thead>
+    <tbody id="games"></tbody></table></div>
+  <div id="g-pager" class="pager"></div>
+</section>
+
+</main><footer class="panel-footer">&copy; Caraga State University 2025</footer></div></div>
+<script src="../javascript/common.js?v=audit1"></script><script src="../javascript/statistics.js?v=redesign1"></script></body></html>

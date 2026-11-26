@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OTP</title>
+    <link rel="stylesheet" href="../css/forgot-password.css?v=otpeye2">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="otp-page">
+    <header>
+     <div class="container">
+        <div class="brand">
+          <img src="../images/Caraga_State.png" alt="Caraga State University" class="brand-mark" />
+          <img src="../images/Caraga.png" alt="Caraga State University" class="brand-text" />
+        </div>
+        <nav class="nav">
+          <a href="home.html">Home</a>
+          <a href="login.html">Login</a>
+          <a href="register.html">Register</a>
+        </nav>
+    </div>
+     </header>
+
+    <div class="forgot-password otp-card">
+        <div class="otp-card-icon">📧</div>
+        <h1 class="otp-card-title">Verify OTP</h1>
+        <p class="forgot-subtitle">Enter the 6-digit OTP sent to your registered Gmail.</p>
+        <p class="otp-email-hint" id="emailHint"></p>
+
+        <form name="otpForm" novalidate>
+            <div class="input-row">
+                <div class="otp-label-row">
+                    <label class="otp-label">OTP Code</label>
+                </div>
+                <div class="otp-boxes-wrap">
+                    <div class="otp-boxes" id="otpBoxes">
+                        <input type="password" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" autocomplete="one-time-code" aria-label="OTP digit 1">
+                        <input type="password" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 2">
+                        <input type="password" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 3">
+                        <input type="password" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 4">
+                        <input type="password" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 5">
+                        <input type="password" class="otp-digit" maxlength="1" inputmode="numeric" pattern="[0-9]*" aria-label="OTP digit 6">
+                    </div>
+                    <button type="button" id="toggleOtp" class="otp-eye-btn" title="Show OTP" aria-label="Show OTP">
+                        <i class="fa-solid fa-eye" id="otpEyeIcon"></i>
+                    </button>
+                </div>
+                <input type="hidden" name="otp" id="otp">
+                <div id="otpError" class="error-message"></div>
+                <p class="otp-timer" id="expireTimer">OTP expires in <span id="expireCountdown">10:00</span></p>
+            </div>
+            <div id="formMessage" class="message"></div>
+            <div class="button-container">
+                <button type="button" id="prevBtn" class="prev-btn">Previous</button>
+                <button type="submit">Verify OTP</button>
+            </div>
+            <div class="resend-wrap" id="resendWrap">
+                <button type="button" id="resendBtn" class="resend-btn" disabled>🔄 Resend OTP</button>
+            </div>
+        </form>
+    </div>
+
+    <footer>&copy;Caraga State University 2025</footer>
+    <script src="../javascript/verify-otp.js?v=otpexp1"></script>
+</body>
+</html>

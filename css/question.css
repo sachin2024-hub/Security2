@@ -1,0 +1,184 @@
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    /* Background image with violet theme overlay */
+    background-image: url('../images/image-42-1.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding-top: 100px;
+    padding-bottom: 100px;
+    overflow: hidden;
+    position: relative;
+}
+
+/* Violet overlay on entire page background */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.78) 0%, rgba(15, 23, 42, 0.82) 100%);
+    z-index: -1;
+    pointer-events: none;
+}
+
+.container {
+    margin-bottom: 20px;
+    padding: 2rem;
+    width: 90%;
+    max-width: 500px;
+    border-radius: 16px;
+    /* Semi-transparent background for form box */
+    background-color: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    position: relative;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    text-align: center;
+    transition: all 0.3s ease;
+    overflow: hidden;
+}
+
+/* Ensure form content is above the overlay */
+.container > * {
+    position: relative;
+    z-index: 1;
+}
+
+h1, h2, h3 {
+    color: #fff;
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    margin-bottom: 1rem;
+}
+
+p {
+    color: rgba(255, 255, 255, 0.95);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+input[type="text"], input[type="password"], select {
+    width: 100%;
+    padding: 8px 10px;
+    margin: 8px 0 15px 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    background-color: rgba(255, 255, 255, 0.95);
+    color: #333;
+    transition: all 0.2s ease;
+    backdrop-filter: blur(4px);
+}
+
+input[type="text"]:focus, input[type="password"]:focus, select:focus {
+    border-color: rgba(255, 255, 255, 0.6);
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.2);
+    background-color: rgba(255, 255, 255, 1);
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #2563eb;
+    color: #fff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+  button:hover {
+    background: #1d4ed8;
+  }
+  #followUpDiv {
+    display: block;
+    margin-top: 20px;
+  }
+  #message {
+    color: red;
+    margin-bottom: 10px;
+  }
+  .question-group {
+    margin-bottom: 20px;
+    padding: 15px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(4px);
+  }
+  .question-group label {
+    font-weight: bold;
+    color: #fff;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    display: block;
+    margin-bottom: 5px;
+  }
+  .button-container {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .prev-btn {
+    flex: 1;
+    padding: 10px;
+    background: #e2e8f0;
+    color: #0F172A;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    opacity: 1;
+    transition: all 0.3s ease;
+  }
+
+  .prev-btn:hover {
+    background: #cbd5e1;
+    transform: translateY(-1px);
+  }
+
+  .next-btn, .complete-btn {
+    flex: 1;
+    padding: 10px;
+    background: #16a34a;
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 700;
+    opacity: 1;
+    transition: all 0.3s ease;
+  }
+
+  .next-btn:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+  }
+
+  .complete-btn {
+    background: #F97316;
+    color: #fff;
+  }
+
+  .complete-btn:hover {
+    background: #ea580c;
+    transform: translateY(-1px);
+  }
+
+  /* Single button styling when no container */
+  .next-btn:only-child, .complete-btn:only-child {
+    width: 100%;
+    flex: none;
+  }

@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Account Management - Admin</title>
+<link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+<link rel="stylesheet" href="../../super_admin/css/create-account.css?v=email1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.data-table th:last-child,.data-table td:last-child{text-align:center;width:64px}
+.row-menu{position:relative;display:inline-flex;justify-content:center}
+.row-menu-btn{
+  width:34px;height:34px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#475569;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  transition:border-color .15s,background .15s,color .15s
+}
+.row-menu-btn:hover,.row-menu.open .row-menu-btn,.row-menu-btn:focus-visible{
+  border-color:#94A3B8;color:#1E293B;background:#F8FAFC;outline:none
+}
+.row-menu-btn:focus-visible{box-shadow:0 0 0 3px rgba(37,99,235,.15)}
+.row-menu-list{
+  display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:190px;background:#fff;
+  border:1px solid #E2E8F0;border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.14);padding:.35rem;z-index:40;text-align:left
+}
+.row-menu.open .row-menu-list{display:block}
+.row-menu-list.drop-up{top:auto;bottom:calc(100% + 6px)}
+.row-menu-item{
+  display:flex;align-items:center;gap:.55rem;width:100%;padding:.52rem .7rem;border:none;background:transparent;
+  border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer;color:#1E293B
+}
+.row-menu-item i{width:16px;text-align:center}
+.row-menu-item:hover,.row-menu-item:focus-visible{background:#F8FAFC;outline:none}
+.row-menu-item.view{color:#1E293B}
+.row-menu-item.edit{color:#1D4ED8}
+.row-menu-item.block,.row-menu-item.cancel-req{color:#B45309}
+.row-menu-item.unblock{color:#15803D}
+.row-menu-item.priv{color:#0F172A}
+.row-menu-item.delete{color:#B91C1C}
+.row-menu-divider{height:1px;background:#E2E8F0;margin:.28rem .35rem}
+.card{overflow:visible}
+
+/* Status badges */
+.badge{display:inline-flex;align-items:center;gap:.28rem;border-radius:999px;padding:.16rem .55rem;font-size:.68rem;font-weight:600;white-space:nowrap;line-height:1.2;border:none}
+.badge-status-active{background:#DCFCE7;color:#15803D}
+.badge-status-pending{background:#FEF3C7;color:#B45309}
+.badge-status-pending-delete{background:#FFE4E6;color:#9F1239}
+.badge-status-blocked{background:#FEE2E2;color:#B91C1C}
+.badge-status-inactive{background:#F1F5F9;color:#475569}
+tr.row-pending{background:#FFFBEB}
+tr.row-pending td:first-child{box-shadow:inset 3px 0 0 #F59E0B}
+tr.row-pending-delete{background:#FFF1F2}
+tr.row-pending-delete td:first-child{box-shadow:inset 3px 0 0 #E11D48}
+
+.status-tip-wrap{position:relative;display:inline-flex}
+.status-tip-trigger{cursor:help;font:inherit}
+.status-tip-trigger:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+.status-tip{
+  display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:50;min-width:220px;max-width:280px;
+  background:#0F172A;color:#F8FAFC;border-radius:10px;padding:.55rem .7rem;font-size:.72rem;font-weight:500;
+  box-shadow:0 10px 24px rgba(15,23,42,.28);text-align:left;line-height:1.35
+}
+.status-tip-wrap:hover .status-tip,
+.status-tip-wrap:focus-within .status-tip{display:block}
+.status-tip-row{display:block;margin:.15rem 0}
+.status-tip-row strong{display:block;color:#94A3B8;font-size:.62rem;text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+
+/* Filters / buttons */
+.search-bar{align-items:center;gap:.55rem;flex-wrap:wrap}
+.search-bar .btn-search-navy{
+  background:#1E293B;border:1px solid #1E293B;color:#fff;height:38px;border-radius:8px;padding:0 16px;font-weight:600
+}
+.search-bar .btn-search-navy:hover,.search-bar .btn-search-navy:focus-visible{background:#0F172A;outline:none}
+.status-filter-wrap{display:inline-flex;align-items:center;gap:.35rem}
+.pending-count-chip{
+  display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;padding:0 .35rem;
+  border-radius:999px;background:#FEF3C7;color:#B45309;font-size:.68rem;font-weight:700
+}
+.topbar .btn-logout-quiet{
+  background:transparent;border:1px solid #CBD5E1;color:#475569;border-radius:8px;padding:.4rem 14px;font-weight:600
+}
+.topbar .btn-logout-quiet:hover,.topbar .btn-logout-quiet:focus-visible{background:#F1F5F9;color:#334155;outline:none}
+.priv-modal-head .priv-avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0F172A,#F97316);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.92rem;flex-shrink:0}
+
+/* Request Delete / Block confirm modal */
+.confirm-acct-summary{display:flex;align-items:center;gap:.75rem;background:#1E293B;color:#fff;border-radius:12px;padding:.75rem .9rem;margin:0}
+.confirm-acct-summary .cas-avatar{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
+.confirm-acct-summary .cas-name{font-size:.92rem;font-weight:800;margin:0 0 .15rem;line-height:1.2}
+.confirm-acct-summary .cas-meta{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+.confirm-acct-summary .cas-id{font-size:.72rem;opacity:.8;color:rgba(255,255,255,.82)}
+#confirmPasswordModal .create-slim-modal{max-width:440px;width:min(94vw,440px);border-radius:16px;box-shadow:0 20px 50px rgba(15,23,42,.22)}
+#confirmPasswordModal.is-block-action .create-slim-modal h3{color:#0F172A;font-weight:800}
+#confirmPasswordModal.is-block-action .slim-hint,
+#confirmPasswordModal.is-block-action label{color:#64748B}
+#confirmPasswordModal.is-block-action label .required{color:#DC2626}
+#confirmPasswordModal .confirm-block-warning{
+  display:none;align-items:flex-start;gap:.45rem;margin:.55rem 0 .9rem;
+  padding:.55rem .7rem;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;
+  color:#991B1B;font-size:.78rem;line-height:1.4;font-weight:600
+}
+#confirmPasswordModal.is-block-action .confirm-block-warning{display:flex}
+#confirmPasswordModal .confirm-block-warning i{margin-top:.12rem;flex-shrink:0;color:#DC2626}
+#confirmPasswordModal.is-block-action #confirmActionReason,
+#confirmPasswordModal.is-block-action #confirmLoginPassword,
+#confirmPasswordModal.is-block-action #confirmEmployeeId{
+  border:1px solid #CBD5E1;border-radius:8px;outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease
+}
+#confirmPasswordModal.is-block-action #confirmActionReason:focus,
+#confirmPasswordModal.is-block-action #confirmLoginPassword:focus,
+#confirmPasswordModal.is-block-action #confirmEmployeeId:focus{
+  border-color:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.15)
+}
+#confirmPasswordModal.is-block-action .action-btns{
+  display:flex;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-top:1rem
+}
+#confirmPasswordModal.is-block-action #confirmPwCancel{
+  background:transparent;border:1px solid #CBD5E1;color:#475569;border-radius:8px;padding:10px 20px;font-weight:600
+}
+#confirmPasswordModal.is-block-action #confirmPwSubmit.btn-block-act{
+  background:#DC2626;border:1px solid #DC2626;color:#FFFFFF;border-radius:8px;padding:10px 20px;font-weight:600
+}
+#confirmPasswordModal.is-block-action #confirmPwSubmit.btn-block-act:hover:not(:disabled){background:#B91C1C;border-color:#B91C1C}
+#confirmPasswordModal.is-block-action #confirmPwSubmit.btn-block-act:disabled{
+  background:#FCA5A5;border-color:#FCA5A5;color:#FFFFFF;cursor:not-allowed;opacity:1
+}
+#confirmPwSubmit.btn-unblock-act{background:#166534;border-color:#166534;color:#fff}
+</style>
+<script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="users-players">
+<div class="layout">
+<aside class="sidebar"><div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU"><h2>CSU Volleyball System</h2><span class="role-badge">Administrator</span></div><nav class="sidebar-nav" id="sidebar-nav"></nav></aside>
+<div class="main">
+<header class="topbar"><h1>Account Management</h1><div><button class="btn btn-logout-quiet" type="button" onclick="logout()">Logout</button></div></header>
+<main class="page"><div id="alert-box"></div>
+
+<div class="card" id="users-section">
+<div class="card-header"><h3>All Accounts</h3><button type="button" class="btn btn-accent" id="create-account-btn" style="display:none" onclick="openCreateAdmin()">+ Create Account</button></div>
+<div class="search-bar">
+<input type="text" id="user-search" placeholder="Search Employee ID, name, username, or email...">
+<select id="user-role"><option value="">All Roles</option><option value="admin">Administrator</option><option value="user">User</option></select>
+<span class="status-filter-wrap">
+<select id="user-status" aria-label="Filter by status">
+<option value="">All Status</option>
+<option value="active">Active</option>
+<option value="pending_block" id="opt-pending-block">Pending Block</option>
+<option value="pending_unblock">Pending Unblock</option>
+<option value="pending_delete" id="opt-pending-delete">Pending Delete</option>
+<option value="blocked">Blocked</option>
+</select>
+<span class="pending-count-chip" id="pending-block-count" hidden aria-live="polite"></span>
+</span>
+<button class="btn btn-search-navy" type="button" onclick="loadUsers(1)">Search</button>
+</div>
+<table class="data-table"><thead><tr><th>Employee ID</th><th>Name</th><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Actions</th></tr></thead><tbody id="users-body"></tbody></table>
+<div id="users-pager" class="pager"></div>
+</div>
+</main>
+<footer class="panel-footer">&copy; Caraga State University 2025 - Administrator Panel</footer>
+</div></div>
+
+<div class="modal-overlay" id="editUserModal">
+    <div class="modal modal-wide edit-account-modal">
+        <h3>Update Account</h3>
+        <p class="notice">Update the account information, then click Save.</p>
+        <form id="editUserForm" autocomplete="off" novalidate>
+            <input type="hidden" name="id" id="u-id">
+            <h4 class="modal-section">Personal Information</h4>
+            <div class="form-grid">
+                <div class="form-group"><label>ID Number</label><input id="u-idn" readonly></div>
+                <div class="form-group"><label>First Name <span class="required">*</span></label><input name="first_name" id="u-fn" minlength="2" maxlength="25" required></div>
+                <div class="form-group"><label>Middle Name <span class="optional">optional</span></label><input name="middle_name" id="u-mn" minlength="2" maxlength="25"></div>
+                <div class="form-group"><label>Last Name <span class="required">*</span></label><input name="last_name" id="u-ln" minlength="2" maxlength="25" required></div>
+                <div class="form-group"><label>Suffix <span class="optional">optional</span></label><input name="suffix" id="u-sx" maxlength="10" placeholder="Jr, Sr, IVII"></div>
+                <div class="form-group"><label>Birthday <span class="required">*</span></label><input type="date" name="birthday" id="u-bd" required onchange="fillAgeFromBirthday('u-bd','u-age')"></div>
+                <div class="form-group"><label>Age <span class="required">*</span></label><input type="number" name="age" id="u-age" min="0" required readonly></div>
+                <div class="form-group"><label>Sex <span class="required">*</span></label>
+                    <select name="gender" id="u-gd" required>
+                        <option value="">Sex</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                </div>
+            </div>
+            <h4 class="modal-section">Account Information</h4>
+            <div class="form-grid">
+                <div class="form-group"><label>Email <span class="required">*</span></label>
+                    <input name="email" id="u-em" type="text" required
+                        oninput="validateEmail(this.value, this, 'input')"
+                        onblur="validateEmail(this.value, this, 'blur')">
+                    <div id="u-em-err" class="error-message"></div>
+                </div>
+                <div class="form-group"><label>Username <span class="required">*</span></label><input name="username" id="u-un" minlength="6" maxlength="25" required></div>
+            </div>
+            <h4 class="modal-section">Address Information</h4>
+            <div class="form-grid">
+                <div class="form-group"><label>Street/Purok <span class="required">*</span></label><input name="street" id="u-st" minlength="2" maxlength="25" required></div>
+                <div class="form-group"><label>Barangay <span class="required">*</span></label><input name="barangay" id="u-br" minlength="2" maxlength="25" required></div>
+                <div class="form-group"><label>City <span class="required">*</span></label><input name="city" id="u-ct" minlength="2" maxlength="25" required></div>
+                <div class="form-group"><label>Province <span class="required">*</span></label><input name="province" id="u-pv" minlength="2" maxlength="25" required></div>
+                <div class="form-group"><label>Country <span class="required">*</span></label><input name="country" id="u-co" minlength="2" maxlength="25" required></div>
+                <div class="form-group"><label>Zip Code <span class="required">*</span></label><input name="zip_code" id="u-zp" required></div>
+            </div>
+            <div class="action-btns" style="margin-top:1rem">
+                <button type="submit" class="btn btn-success">Save</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('editUserModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="modal-overlay" id="viewUserModal">
+    <div class="modal modal-wide view-modal" role="dialog" aria-modal="true" aria-labelledby="view-user-title">
+        <div class="vd-head"><h3 id="view-user-title">Account Details</h3><button type="button" class="vd-x" aria-label="Close account details" onclick="closeModal('viewUserModal')">&times;</button></div>
+        <div id="view-user-body"></div>
+        <div class="action-btns vd-actions">
+            <button type="button" class="btn btn-outline" onclick="closeModal('viewUserModal')">Close</button>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="createAdminModal">
+    <div class="modal create-admin-modal create-slim-modal">
+        <h3>Create Account</h3>
+        <div class="edit-modal-body">
+        <form name="myform" id="registerForm" class="edit-modal-main" method="post" novalidate>
+            <div class="role-select-row role-field-block">
+                <div class="form-group">
+                    <label for="role">Select Role <span class="required">*</span></label>
+                    <select name="role" id="role" required>
+                        <option value="">Select role</option>
+                        <option value="admin">Administrator</option>
+                        <option value="user">User</option>
+                    </select>
+                    <div id="roleError" class="error-message"></div>
+                </div>
+                <div class="form-group e-priv-toggle-wrap rpp-toggle-wrap" id="c-priv-toggle-wrap" hidden>
+                    <label>Privileges</label>
+                    <button type="button" class="e-priv-toggle rpp-toggle-btn" id="c-priv-toggle">
+                        <i class="fa-solid fa-shield-halved"></i> <span>View privileges</span>
+                    </button>
+                </div>
+            </div>
+            <div class="form-grid slim-grid">
+                <div class="form-group"><label for="idNumber">ID Number</label><input type="text" name="ID" id="idNumber" readonly></div>
+                <div class="form-group"><label for="Username">Username <span class="required">*</span></label>
+                    <input type="text" name="Username" id="Username" minlength="6" maxlength="25" required>
+                    <div id="usernameError" class="error-message"></div>
+                    <div id="UsernameHint" class="hint-message"></div>
+                </div>
+                <div class="form-group email-span"><label for="email">Email <span class="required">*</span></label>
+                    <input type="text" name="email" id="email" required
+                        oninput="validateEmail(this.value, this, 'input')"
+                        onblur="validateEmail(this.value, this, 'blur')">
+                    <div id="emailError" class="error-message"></div>
+                </div>
+                <div class="form-group"><label for="Password">Temporary Password <span class="required">*</span></label>
+                    <div class="input-container">
+                        <input type="password" id="Password" name="password" minlength="8" maxlength="20" required autocomplete="new-password">
+                        <i class="fa-solid fa-eye" id="toggleRegPassword" title="Show or hide password"></i>
+                    </div>
+                    <div id="passwordError" class="error-message"></div>
+                    <div id="passwordStrength" class="strength-message"></div>
+                </div>
+                <div class="form-group"><label for="RePassword">Confirm Temporary Password <span class="required">*</span></label>
+                    <div class="input-container">
+                        <input type="password" id="RePassword" name="repassword" minlength="8" maxlength="20" required autocomplete="new-password">
+                        <i class="fa-solid fa-eye" id="toggleRegRePassword" title="Show or hide password"></i>
+                    </div>
+                    <div id="confirmPasswordError" class="error-message"></div>
+                </div>
+            </div>
+            <div class="action-btns" style="margin-top:.55rem">
+                <button type="submit" class="btn btn-success">Create Account</button>
+                <button type="button" class="btn btn-outline" onclick="closeModal('createAdminModal')">Cancel</button>
+            </div>
+        </form>
+        <aside class="edit-modal-side rpp-side" id="create-priv-side" hidden>
+            <div class="edit-modal-side-head">
+                <span><i class="fa-solid fa-user-shield"></i> Role privileges</span>
+                <button type="button" class="edit-side-close rpp-side-close" title="Hide"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div id="create-role-priv-preview" class="role-priv-preview" hidden></div>
+        </aside>
+        </div>
+    </div>
+</div>
+
+<div class="modal-overlay" id="privModal">
+    <div class="modal modal-wide priv-modal">
+        <div class="priv-modal-head">
+            <div class="priv-avatar" id="priv-avatar">AD</div>
+            <div>
+                <h3 id="priv-title">Manage Privileges</h3>
+                <p class="priv-modal-sub" id="priv-sub">Toggle a permission to show or hide it on their panel.</p>
+            </div>
+        </div>
+        <form id="privForm">
+            <input type="hidden" name="id" id="priv-id">
+            <div class="priv-groups" id="priv-groups"></div>
+            <div class="priv-modal-foot">
+                <button type="submit" class="btn btn-success" id="priv-save-btn"><i class="fa-solid fa-floppy-disk"></i> Save Privileges</button>
+                <button type="button" class="btn btn-outline" id="priv-close-btn" onclick="closeModal('privModal')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script src="../javascript/common.js?v=delreq4"></script>
+<script src="../../javascript/confirm-password.js?v=delreq3"></script>
+<script src="../../javascript/role-privileges-preview.js?v=defpriv8"></script>
+<script src="../../javascript/email-validation.js?v=email1"></script>
+<script src="../../javascript/generate_id.js?v=modal1"></script>
+<script src="../../javascript/check_user.js?v=fresh3"></script>
+<script src="../../super_admin/javascript/create-account.js?v=emailnotify1"></script>
+<script src="../javascript/privileges.js?v=defpriv8"></script>
+<script src="../../javascript/clickable-rows.js?v=1"></script>
+<script src="../javascript/users-players.js?v=viewonly1"></script>
+</body></html>

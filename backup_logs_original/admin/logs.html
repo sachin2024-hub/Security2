@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Logs - Admin</title>
+<link rel="stylesheet" href="../css/panel.css?v=logui1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+.logs-card{overflow:hidden}
+.logs-card .card-header{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.logs-card .card-header h3{color:#1E293B;margin:0}
+.logs-toolbar{display:flex;gap:.5rem;align-items:center}
+
+/* Filters */
+.filter-bar{gap:.55rem .65rem;align-items:flex-end}
+.filter-bar .form-group{min-width:140px;margin:0}
+.filter-bar .form-group.search-grow{flex:1 1 220px;min-width:200px}
+.filter-bar .form-group.search-grow input{width:100%}
+.filter-bar label{display:block;font-size:.72rem;font-weight:700;color:#64748B;margin-bottom:.28rem}
+.filter-bar input,
+.filter-bar select{
+  height:38px;border:1px solid #CBD5E1;border-radius:8px;padding:.45rem .7rem;
+  font-size:.84rem;color:#1E293B;background:#fff;outline:none;
+  transition:border-color .15s ease,box-shadow .15s ease
+}
+.filter-bar input:focus,.filter-bar select:focus,
+.filter-bar input:focus-visible,.filter-bar select:focus-visible{
+  border-color:#2563EB;box-shadow:0 0 0 3px rgba(37,99,235,.15)
+}
+.filter-bar .btn{height:38px;border-radius:8px;padding:0 16px;font-weight:600;font-size:.84rem}
+.filter-bar .btn-filter{background:#1E293B;border-color:#1E293B;color:#fff}
+.filter-bar .btn-filter:hover{background:#0F172A}
+.filter-bar .btn-reset{
+  background:transparent;border:1px solid #CBD5E1;color:#475569
+}
+.filter-bar .btn-reset:hover,.filter-bar .btn-reset:focus-visible{background:#F1F5F9;color:#334155;outline:none}
+.filter-bar .btn-refresh:hover{background:#F8FAFC}
+.filter-bar .btn-refresh{
+  background:#fff;border:1px solid #CBD5E1;color:#475569;width:38px;padding:0;
+  display:inline-flex;align-items:center;justify-content:center
+}
+.date-range-error{margin:.15rem 0 0;font-size:.72rem;font-weight:600;color:#B91C1C;min-height:1em}
+.date-range-error[hidden]{display:none!important}
+.filter-chips{display:flex;flex-wrap:wrap;gap:.4rem;padding:.15rem 0 .75rem;min-height:0}
+.filter-chip{
+  display:inline-flex;align-items:center;gap:.35rem;background:#F1F5F9;color:#334155;
+  border:1px solid #E2E8F0;border-radius:999px;padding:.22rem .55rem .22rem .7rem;
+  font-size:.72rem;font-weight:600
+}
+.filter-chip button{
+  border:none;background:transparent;color:#64748B;cursor:pointer;padding:0;line-height:1;
+  width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center
+}
+.filter-chip button:hover,.filter-chip button:focus-visible{background:#E2E8F0;color:#1E293B;outline:none}
+
+/* Table */
+.logs-table-wrap{overflow-x:auto;border:1px solid #E2E8F0;border-radius:12px;background:#fff}
+/* Keep the page from scrolling sideways: shrink the content area, compact the table */
+.main,.page,.logs-card{min-width:0;max-width:100%}
+#logs-table thead th{padding:.6rem .6rem;font-size:.66rem}
+#logs-table tbody td{padding:.5rem .6rem;font-size:13px}
+.log-details{max-width:200px}
+.log-ipdev{max-width:130px}
+#logs-table{width:100%;border-collapse:separate;border-spacing:0;font-size:14px;color:#1E293B}
+#logs-table thead th{
+  position:sticky;top:0;z-index:2;background:#F8FAFC;color:#475569;
+  font-size:.7rem;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+  padding:.7rem .85rem;border-bottom:1px solid #E2E8F0;white-space:nowrap;text-align:left
+}
+#logs-table th.sortable{cursor:pointer;user-select:none}
+#logs-table th.sortable:hover{color:#1E293B}
+#logs-table th.sortable .sort-ind{opacity:.45;font-size:.65rem;margin-left:.2rem}
+#logs-table tbody td{
+  padding:.62rem .85rem;border-bottom:1px solid #E2E8F0;vertical-align:middle;
+  white-space:nowrap;font-size:14px
+}
+#logs-table tbody tr{transition:background .12s ease;cursor:pointer}
+#logs-table tbody tr:hover{background:#F8FAFC}
+#logs-table tbody tr:focus-visible{outline:2px solid #2563EB;outline-offset:-2px}
+#logs-table tbody tr:last-child td{border-bottom:none}
+.log-user-name{font-weight:700;color:#1E293B;line-height:1.25}
+.log-user-sub{font-size:12px;color:#64748B;margin-top:.12rem;white-space:nowrap}
+.log-datetime{line-height:1.25}
+.log-date{font-weight:600;color:#1E293B}
+.log-time{font-size:12px;color:#64748B;margin-top:.1rem}
+.log-ipdev{line-height:1.25;max-width:160px}
+.log-ip{font-weight:600;color:#1E293B}
+.log-device{font-size:12px;color:#64748B;margin-top:.1rem;display:flex;align-items:center;gap:.3rem}
+.log-details{
+  max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  color:#475569;font-size:14px
+}
+.log-empty{
+  text-align:center;padding:2.4rem 1rem;color:#64748B
+}
+.log-empty i{font-size:1.6rem;color:#94A3B8;margin-bottom:.55rem}
+.log-empty p{margin:.2rem 0 .9rem;font-size:.9rem}
+.col-module,.col-ip{white-space:nowrap}
+
+/* Badges */
+.badge{display:inline-flex;align-items:center;border-radius:999px;padding:.16rem .55rem;font-size:.68rem;font-weight:600;white-space:nowrap;line-height:1.2}
+.badge-success{background:#DCFCE7;color:#15803D}
+.badge-failed,.badge-denied{background:#FEE2E2;color:#B91C1C}
+.badge-active{background:#DBEAFE;color:#1D4ED8}
+.badge-super{background:#FFF7ED;color:#1E293B}
+.badge-admin{background:#DBEAFE;color:#1D4ED8}
+.badge-user{background:#D1FAE5;color:#065F46}
+.act-badge-block{background:#FEE2E2;color:#B91C1C}
+.act-badge-unblock{background:#DCFCE7;color:#15803D}
+.act-badge-open{background:#F1F5F9;color:#475569}
+.act-badge-auth{background:#DBEAFE;color:#1D4ED8}
+.act-badge-edit{background:#FEF3C7;color:#B45309}
+.act-badge-delete{background:#FECACA;color:#991B1B}
+.act-badge-req-amber{background:#FEF3C7;color:#B45309}
+.act-badge-req-darkred{background:#9F1239;color:#fff}
+.act-badge-req-gray{background:#E2E8F0;color:#475569}
+.act-badge-default{background:#F8FAFC;color:#334155;border:1px solid #E2E8F0}
+
+.row-menu{position:relative;display:inline-flex;justify-content:center}
+.row-menu-btn{
+  width:32px;height:32px;border:1px solid #E2E8F0;border-radius:8px;background:#fff;color:#475569;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center;
+  transition:border-color .15s,background .15s,color .15s
+}
+.row-menu-btn:hover,.row-menu.open .row-menu-btn,.row-menu-btn:focus-visible{
+  border-color:#CBD5E1;color:#1E293B;background:#F8FAFC;outline:none
+}
+.row-menu-list{
+  display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:160px;background:#fff;
+  border:1px solid #E2E8F0;border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.12);padding:.3rem;z-index:40
+}
+.row-menu.open .row-menu-list{display:block}
+.row-menu-list.drop-up{top:auto;bottom:calc(100% + 6px)}
+.row-menu-item{
+  display:flex;align-items:center;gap:.5rem;width:100%;padding:.48rem .65rem;border:none;background:transparent;
+  border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer;color:#1E293B
+}
+.row-menu-item:hover,.row-menu-item:focus-visible{background:#F8FAFC;outline:none}
+.row-menu-item.view{color:#1E293B}
+
+/* Drawer */
+.audit-drawer-overlay{
+  position:fixed;inset:0;background:rgba(15,23,42,.42);z-index:2200;opacity:0;pointer-events:none;
+  transition:opacity .18s ease
+}
+.audit-drawer-overlay.show{opacity:1;pointer-events:auto}
+.audit-drawer{
+  position:fixed;top:0;right:0;height:100%;width:min(420px,94vw);background:#fff;z-index:2201;
+  box-shadow:-12px 0 40px rgba(15,23,42,.18);transform:translateX(104%);
+  transition:transform .2s ease;display:flex;flex-direction:column
+}
+.audit-drawer-overlay.show .audit-drawer{transform:translateX(0)}
+.audit-drawer-head{
+  display:flex;align-items:center;justify-content:space-between;gap:.75rem;
+  padding:1rem 1.1rem;border-bottom:1px solid #E2E8F0
+}
+.audit-drawer-head h3{margin:0;font-size:1rem;color:#1E293B;font-weight:800}
+.audit-drawer-close{
+  width:34px;height:34px;border:1px solid #CBD5E1;border-radius:8px;background:#fff;color:#475569;
+  cursor:pointer;display:inline-flex;align-items:center;justify-content:center
+}
+.audit-drawer-close:hover,.audit-drawer-close:focus-visible{background:#F1F5F9;outline:none}
+.audit-drawer-body{padding:1rem 1.1rem;overflow-y:auto;flex:1}
+.audit-drawer .vd-section{
+  border:1px solid #E2E8F0;border-radius:10px;padding:.55rem .7rem;margin-bottom:.55rem;background:#F8FAFC
+}
+.audit-drawer .vd-kicker{
+  font-size:.62rem;letter-spacing:.45px;text-transform:uppercase;color:#64748B;font-weight:700;margin:0 0 .35rem
+}
+.audit-drawer .vd-grid{display:grid;grid-template-columns:1fr 1fr;gap:.35rem .65rem}
+.audit-drawer .vd-item label{display:block;font-size:12px;font-weight:700;color:#94A3B8;margin:0 0 .1rem}
+.audit-drawer .vd-item div{font-size:14px;color:#1E293B;font-weight:600;word-break:break-word;line-height:1.35}
+.audit-drawer .vd-full{grid-column:1/-1}
+.audit-drawer .vd-reason{background:#FFF7ED;border-left:3px solid #F97316;border-radius:8px;padding:.5rem .7rem}
+.audit-drawer .vd-reason label{color:#C2410C}
+
+.logs-footer-note{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap;margin-top:.35rem}
+@media(max-width:900px){
+  .col-module,.col-ip{display:none}
+}
+</style>
+<script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="logs">
+<div class="layout">
+<aside class="sidebar"><div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU"><h2>CSU Volleyball System</h2><span class="role-badge">Administrator</span></div><nav class="sidebar-nav" id="sidebar-nav"></nav></aside>
+<div class="main">
+<header class="topbar"><h1>Logs</h1><div><button class="btn btn-primary" onclick="logout()">Logout</button></div></header>
+<main class="page">
+<div class="card logs-card">
+<div class="card-header">
+  <h3>Activity Audit Trail</h3>
+  <div class="logs-toolbar">
+    <button type="button" class="btn btn-refresh" id="btn-refresh-logs" onclick="refreshLogs()" title="Refresh" aria-label="Refresh logs">
+      <i class="fa-solid fa-rotate-right" aria-hidden="true"></i>
+    </button>
+  </div>
+</div>
+<div class="search-bar filter-bar" id="logs-filter-bar">
+<div class="form-group search-grow">
+<label for="filter-search">Search</label>
+<input type="text" id="filter-search" placeholder="ID Number, Full Name, or Affected User" autocomplete="off">
+</div>
+<div class="form-group">
+<label for="filter-role">Role</label>
+<select id="filter-role">
+<option value="">All Roles</option>
+<option value="admin">Administrator</option>
+<option value="user">User</option>
+</select>
+</div>
+<div class="form-group">
+<label for="filter-action">Action</label>
+<select id="filter-action">
+<option value="">All Actions</option>
+<option value="login">Login</option>
+<option value="logout">Logout</option>
+<option value="failed_login">Failed Login</option>
+<option value="open_module">Open Module</option>
+<option value="view">View</option>
+<option value="create">Create</option>
+<option value="update">Update</option>
+<option value="approve">Approve</option>
+<option value="reject">Reject</option>
+<option value="block">Block</option>
+<option value="unblock">Unblock</option>
+<option value="delete">Delete</option>
+</select>
+</div>
+<div class="form-group">
+<label for="filter-module">Module</label>
+<select id="filter-module">
+<option value="">All Modules</option>
+<option value="dashboard">Dashboard</option>
+<option value="registrations">User Registration</option>
+<option value="users-players">Account Management</option>
+<option value="teams">Team Management</option>
+<option value="games">Games</option>
+<option value="statistics">Statistics</option>
+<option value="announcements">Announcements</option>
+<option value="logs">Logs</option>
+<option value="auth">Authentication</option>
+</select>
+</div>
+<div class="form-group">
+<label for="filter-status">Status</label>
+<select id="filter-status">
+<option value="">All</option>
+<option value="success">Success</option>
+<option value="failed">Failed</option>
+<option value="denied">Denied</option>
+</select>
+</div>
+<div class="form-group">
+<label for="filter-month">Month</label>
+<input type="month" id="filter-month">
+</div>
+<div class="form-group">
+<label for="filter-date">Specific date</label>
+<input type="date" id="filter-date">
+</div>
+<div class="form-group">
+<label for="filter-date-preset">Date range</label>
+<select id="filter-date-preset">
+<option value="">All Time</option>
+<option value="today">Today</option>
+<option value="yesterday">Yesterday</option>
+<option value="last7">Last 7 days</option>
+<option value="last30">Last 30 days</option>
+<option value="month">This month</option>
+<option value="custom">Custom range</option>
+</select>
+</div>
+<div class="form-group" id="custom-from-wrap" style="display:none">
+<label for="filter-date-from">From</label>
+<input type="date" id="filter-date-from" autocomplete="off">
+</div>
+<div class="form-group" id="custom-to-wrap" style="display:none">
+<label for="filter-date-to">To</label>
+<input type="date" id="filter-date-to" autocomplete="off">
+</div>
+<button class="btn btn-filter" type="button" onclick="applyFilters()">Filter</button>
+<button class="btn btn-reset" type="button" onclick="resetFilters()">Reset</button>
+</div>
+<p id="date-range-error" class="date-range-error" role="alert" aria-live="polite" hidden></p>
+<div class="filter-chips" id="filter-chips" aria-live="polite"></div>
+<div class="logs-table-wrap table-wrap">
+<table class="data-table" id="logs-table">
+<thead>
+<tr>
+<th class="sortable" data-sort="user" onclick="toggleSort('user')">User<span class="sort-ind"></span></th>
+<th class="sortable" data-sort="action" onclick="toggleSort('action')">Action<span class="sort-ind"></span></th>
+<th class="col-module">Module</th>
+<th>Affected Record</th>
+<th>Activity Details</th>
+<th class="sortable" data-sort="date" onclick="toggleSort('date')">Date &amp; Time<span class="sort-ind">▼</span></th>
+<th class="col-ip">IP / Device</th>
+<th class="sortable" data-sort="status" onclick="toggleSort('status')">Status<span class="sort-ind"></span></th>
+<th>Actions</th>
+</tr>
+</thead>
+<tbody id="logs-body"><tr><td colspan="9">Loading...</td></tr></tbody>
+</table>
+</div>
+<div id="pager" class="pager"></div>
+</div>
+</main>
+<footer class="panel-footer">&copy; Caraga State University 2025 - Administrator Panel</footer>
+</div></div>
+
+<div class="audit-drawer-overlay" id="audit-drawer-overlay" onclick="onDrawerOverlayClick(event)">
+  <aside class="audit-drawer" role="dialog" aria-modal="true" aria-labelledby="audit-drawer-title" onclick="event.stopPropagation()">
+    <div class="audit-drawer-head">
+      <h3 id="audit-drawer-title">Audit Log Details</h3>
+      <button type="button" class="audit-drawer-close" onclick="closeAuditDrawer()" aria-label="Close details">
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+      </button>
+    </div>
+    <div class="audit-drawer-body" id="audit-details-body"></div>
+  </aside>
+</div>
+
+<script src="../javascript/common.js?v=audit2"></script>
+<script src="../javascript/logs.js?v=logui3"></script>
+<script src="../../javascript/logs-sessions.js?v=1"></script>
+</body>
+</html>

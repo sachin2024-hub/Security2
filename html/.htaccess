@@ -1,0 +1,9 @@
+Options -Indexes
+
+# Handle 404 Not Found
+ErrorDocument 404 /IT107/404.html
+
+# (Optional) Handle 403 Forbidden
+ErrorDocument 403 /IT107/403.html
+
+ErrorDocument 403 /IT107%20semi_final_part1/html/404.html

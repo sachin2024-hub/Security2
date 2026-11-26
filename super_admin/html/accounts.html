@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>Account Management</title>
+    <link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+    <link rel="stylesheet" href="../css/create-account.css?v=email1">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <style>
+        .page-hero{background:linear-gradient(135deg,#0F172A 0%,#0F172A 60%,#020617 100%);border-radius:20px;padding:1.6rem 2rem;margin-bottom:1.25rem;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:1rem;position:relative;overflow:hidden;box-shadow:0 14px 40px rgba(15,23,42,.22)}
+        .page-hero::before{content:'';position:absolute;top:-50px;right:-50px;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.05)}
+        .page-hero::after{content:'';position:absolute;bottom:-70px;left:25%;width:260px;height:260px;border-radius:50%;background:rgba(255,255,255,.04)}
+        .page-hero-left{position:relative;z-index:1}
+        .page-hero-eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:rgba(255,255,255,.6);margin-bottom:.25rem}
+        .page-hero-title{font-size:1.45rem;font-weight:800;color:#fff;margin-bottom:.3rem;line-height:1.2}
+        .page-hero-sub{font-size:.82rem;color:rgba(255,255,255,.72)}
+        .page-hero-right{position:relative;z-index:1}
+        .btn-create{display:inline-flex;align-items:center;gap:.5rem;background:rgba(249,115,22,.42);color:#fff;font-size:.84rem;font-weight:800;padding:.65rem 1.3rem;border-radius:12px;border:none;cursor:pointer;text-decoration:none;box-shadow:none;transition:all .2s}
+        .btn-create:hover{background:rgba(249,115,22,.55);transform:translateY(-2px);box-shadow:none}
+        .acct-notice{display:flex;align-items:flex-start;gap:.7rem;background:#fef3c7;border-left:4px solid #d97706;border-radius:10px;padding:.8rem 1rem;margin-bottom:1.25rem;font-size:.84rem;color:#78350f}
+        .acct-notice i{color:#d97706;margin-top:.05rem;flex-shrink:0}
+        .acct-card{background:#fff;border-radius:18px;box-shadow:0 4px 24px rgba(0,0,0,.07);border:1px solid #f1f5f9;overflow:visible}
+        .acct-card-head{padding:1.1rem 1.5rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:.6rem}
+        .head-icon{width:36px;height:36px;border-radius:10px;background:#FFF7ED;color:#F97316;display:flex;align-items:center;justify-content:center;font-size:.9rem}
+        .acct-card-head h3{font-size:.95rem;color:#1e293b;font-weight:700}
+        .acct-search{padding:1rem 1.5rem;background:#f8fafc;border-bottom:1px solid #f1f5f9;display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
+        .acct-search-wrap{display:flex;align-items:center;gap:.5rem;flex:1;min-width:200px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:.45rem .75rem;transition:border-color .15s,box-shadow .15s}
+        .acct-search-wrap:focus-within{border-color:#0F172A;box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+        .acct-search-wrap i{color:#94a3b8;font-size:.85rem}
+        .acct-search-wrap input{border:none;outline:none;font-size:.84rem;background:transparent;width:100%;color:#1e293b}
+        .acct-search select{border:1px solid #e2e8f0;border-radius:10px;padding:.5rem .75rem;font-size:.84rem;background:#fff;color:#334155;cursor:pointer;outline:none}
+        .acct-search select:focus{border-color:#0F172A}
+        .acct-table-wrap{overflow:visible}
+        .acct-table{width:100%;border-collapse:collapse;font-size:.84rem}
+        .acct-table thead tr{background:linear-gradient(90deg,#FFF7ED,#F8FAFC)}
+        .acct-table th{padding:.75rem 1rem;text-align:left;font-size:.7rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#0F172A;border-bottom:2px solid #FFEDD5;white-space:nowrap}
+        .acct-table td{padding:.75rem 1rem;border-bottom:1px solid #f8f6ff;vertical-align:middle}
+        .acct-table tbody tr{transition:background .12s}
+        .acct-table tbody tr:hover{background:#FFF7ED}
+        .acct-table tbody tr:last-child td{border-bottom:none}
+        .row-user{display:flex;align-items:center;gap:.6rem}
+        .row-avatar{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0F172A,#F97316);color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:.5px}
+        .row-name{font-weight:700;color:#1e293b}
+        .row-id{font-size:.75rem;color:#94a3b8;margin-top:.06rem}
+        .acct-table th:last-child,.acct-table td:last-child{text-align:center;width:64px}
+        .row-menu{position:relative;display:inline-flex;justify-content:center}
+        .row-menu-btn{width:34px;height:34px;border:1px solid #e2e8f0;border-radius:10px;background:#fff;color:#334155;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s,color .15s}
+        .row-menu-btn:hover,.row-menu.open .row-menu-btn{border-color:#F97316;color:#c2410c;background:#fff7ed}
+        .row-menu-list{display:none;position:absolute;right:0;top:calc(100% + 6px);min-width:188px;background:#fff;border:1px solid #e2e8f0;border-radius:12px;box-shadow:0 12px 28px rgba(15,23,42,.14);padding:.35rem;z-index:40;text-align:left}
+        .row-menu.open .row-menu-list{display:block}
+        .row-menu-list.drop-up{top:auto;bottom:calc(100% + 6px)}
+        .row-menu-item{display:flex;align-items:center;gap:.55rem;width:100%;padding:.52rem .7rem;border:none;background:transparent;border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer;color:#1e293b}
+        .row-menu-item i{width:16px;text-align:center}
+        .row-menu-item:hover{background:#f8fafc}
+        .row-menu-item.view{color:#c2410c}
+        .row-menu-item.edit{color:#1d4ed8}
+        .row-menu-item.block{color:#b45309}
+        .row-menu-item.unblock{color:#166534}
+        .row-menu-item.priv{color:#0F172A}
+        .row-menu-item.delete{color:#b91c1c}
+        .row-menu-item.approve{color:#15803D}
+        .row-menu-item.reject{color:#B45309}
+        .row-menu-divider{height:1px;background:#E2E8F0;margin:.28rem .35rem}
+        .row-menu-item:disabled{opacity:.42;cursor:not-allowed;filter:grayscale(.35)}
+        .row-menu-item:disabled:hover{background:transparent}
+        .badge{display:inline-flex;align-items:center;gap:.28rem;border-radius:999px;padding:.16rem .55rem;font-size:.68rem;font-weight:600;white-space:nowrap;line-height:1.2;border:none}
+        .badge-status-active{background:#DCFCE7;color:#15803D}
+        .badge-status-pending{background:#FEF3C7;color:#B45309}
+        .badge-status-pending-delete{background:#FFE4E6;color:#9F1239}
+        .badge-status-blocked{background:#FEE2E2;color:#B91C1C}
+        .badge-status-inactive{background:#F1F5F9;color:#475569}
+        tr.row-pending{background:#FFFBEB}
+        tr.row-pending td:first-child{box-shadow:inset 3px 0 0 #F59E0B}
+        tr.row-pending-delete{background:#FFF1F2}
+        tr.row-pending-delete td:first-child{box-shadow:inset 3px 0 0 #E11D48}
+        .status-tip-wrap{position:relative;display:inline-flex}
+        .status-tip-trigger{cursor:help;font:inherit}
+        .status-tip-trigger:focus-visible{outline:2px solid #2563EB;outline-offset:2px}
+        .status-tip{
+          display:none;position:absolute;left:0;top:calc(100% + 8px);z-index:50;min-width:220px;max-width:280px;
+          background:#0F172A;color:#F8FAFC;border-radius:10px;padding:.55rem .7rem;font-size:.72rem;font-weight:500;
+          box-shadow:0 10px 24px rgba(15,23,42,.28);text-align:left;line-height:1.35
+        }
+        .status-tip-wrap:hover .status-tip,
+        .status-tip-wrap:focus-within .status-tip{display:block}
+        .status-tip-row{display:block;margin:.15rem 0}
+        .status-tip-row strong{display:block;color:#94A3B8;font-size:.62rem;text-transform:uppercase;letter-spacing:.3px;font-weight:700}
+        .status-filter-wrap{display:inline-flex;align-items:center;gap:.35rem}
+        .pending-count-chip{
+          display:inline-flex;align-items:center;justify-content:center;min-width:1.25rem;height:1.25rem;padding:0 .35rem;
+          border-radius:999px;background:#FEF3C7;color:#B45309;font-size:.68rem;font-weight:700
+        }
+        .btn-search{display:inline-flex;align-items:center;gap:.4rem;background:#1E293B;color:#fff;border:none;border-radius:10px;padding:.52rem 1.1rem;font-size:.83rem;font-weight:700;cursor:pointer;transition:background .18s}
+        .btn-search:hover,.btn-search:focus-visible{background:#0F172A;outline:none}
+        .view-modal .btn:disabled{opacity:.5;cursor:not-allowed}
+        .priv-modal-head .priv-avatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#0F172A,#F97316);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.92rem;flex-shrink:0;letter-spacing:.5px}
+        .priv-restore-role-wrap{padding:.85rem 1rem 1rem;background:#fff;border-top:1px solid #eef1f6}
+        .priv-restore-role-wrap label{display:block;font-size:.8rem;font-weight:700;color:#1e293b}
+        .priv-restore-role-wrap select{width:100%;margin-top:.35rem;border:1px solid #e2e8f0;border-radius:10px;padding:.55rem .75rem;font-size:.84rem;font-weight:600;color:#1e293b;background:#fff}
+        .priv-restore-role-wrap select:focus{outline:none;border-color:#0F172A;box-shadow:0 0 0 3px rgba(249,115,22,.12)}
+        .priv-restore-role-wrap .slim-hint{margin:.4rem 0 0;font-size:.75rem;color:#64748b}
+        #privModal .priv-groups{grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.5rem}
+        #privModal .priv-group{padding:.5rem .65rem;border-radius:10px}
+        #privModal .priv-group-head{margin-bottom:.25rem}
+        #privModal .priv-group h4{font-size:.76rem}
+        #privModal .priv-select-all{font-size:.66rem}
+        #privModal .priv-check{gap:.45rem;margin:.22rem 0;font-size:.72rem;line-height:1.2}
+        #privModal .priv-switch{width:30px;height:17px}
+        #privModal .priv-switch>span::after{width:13px;height:13px;left:2px;top:2px}
+        #privModal .priv-switch input:checked+span::after{transform:translateX(13px)}
+        #privModal .priv-switch input:checked:disabled+span{width:17px;height:17px;right:auto;background:#16a34a;border-radius:50%}
+        #privModal .priv-switch input:checked:disabled+span::after{content:'\2713';left:0;top:0;width:17px;height:17px;background:none;box-shadow:none;transform:none;color:#fff;font-size:.65rem;font-weight:700;line-height:17px;text-align:center}
+        #privModal .priv-check.locked{opacity:1}
+        #privModal .priv-restore-role-wrap{padding:.55rem .8rem .65rem}
+        #privModal .priv-restore-role-wrap select{padding:.4rem .6rem;font-size:.78rem}
+        #privModal .rpp-head{padding:.55rem .8rem}
+        .priv-user-note{margin:.85rem 0 0;padding:.9rem 1rem;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;color:#475569;font-size:.84rem;line-height:1.5}
+        .confirm-acct-summary{display:flex;align-items:center;gap:.75rem;background:#1E293B;color:#fff;border-radius:12px;padding:.75rem .9rem;margin:0}
+        .confirm-acct-summary .cas-avatar{width:40px;height:40px;border-radius:11px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:.85rem;flex-shrink:0}
+        .confirm-acct-summary .cas-name{font-size:.92rem;font-weight:800;margin:0 0 .15rem;line-height:1.2}
+        .confirm-acct-summary .cas-meta{display:flex;flex-wrap:wrap;gap:.3rem;align-items:center}
+        .confirm-acct-summary .cas-id{font-size:.72rem;opacity:.8;color:rgba(255,255,255,.82)}
+        .confirm-acct-summary .badge{font-size:.65rem}
+        #confirmPasswordModal .create-slim-modal{
+            max-width:440px;width:min(94vw,440px);border-radius:16px;
+            box-shadow:0 20px 50px rgba(15,23,42,.22)
+        }
+        #confirmPasswordModal.is-block-action .create-slim-modal h3{color:#0F172A;font-weight:800}
+        #confirmPasswordModal.is-block-action .slim-hint,
+        #confirmPasswordModal.is-block-action label{color:#64748B}
+        #confirmPasswordModal.is-block-action label .required{color:#DC2626}
+        #confirmPasswordModal .confirm-block-warning{
+            display:none;align-items:flex-start;gap:.45rem;margin:.55rem 0 .9rem;
+            padding:.55rem .7rem;border-radius:10px;background:#FEF2F2;border:1px solid #FECACA;
+            color:#991B1B;font-size:.78rem;line-height:1.4;font-weight:600
+        }
+        #confirmPasswordModal.is-block-action .confirm-block-warning{display:flex}
+        #confirmPasswordModal .confirm-block-warning i{margin-top:.12rem;flex-shrink:0;color:#DC2626}
+        #confirmPasswordModal.is-block-action #confirmActionReason,
+        #confirmPasswordModal.is-block-action #confirmLoginPassword,
+        #confirmPasswordModal.is-block-action #confirmEmployeeId{
+            border:1px solid #CBD5E1;border-radius:8px;outline:none;
+            transition:border-color .15s ease,box-shadow .15s ease,background .15s ease
+        }
+        #confirmPasswordModal.is-block-action #confirmActionReason{
+            resize:vertical;min-height:84px;color:#0F172A
+        }
+        #confirmPasswordModal.is-block-action #confirmActionReason:focus,
+        #confirmPasswordModal.is-block-action #confirmLoginPassword:focus,
+        #confirmPasswordModal.is-block-action #confirmEmployeeId:focus,
+        #confirmPasswordModal.is-block-action #confirmActionReason:focus-visible,
+        #confirmPasswordModal.is-block-action #confirmLoginPassword:focus-visible,
+        #confirmPasswordModal.is-block-action #confirmEmployeeId:focus-visible{
+            border-color:#DC2626;box-shadow:0 0 0 3px rgba(220,38,38,.15)
+        }
+        #confirmPasswordModal.is-block-action .action-btns{
+            display:flex;justify-content:space-between;gap:.65rem;flex-wrap:wrap;margin-top:1rem
+        }
+        #confirmPasswordModal.is-block-action #confirmPwCancel{
+            order:1;background:transparent;border:1px solid #CBD5E1;color:#475569;
+            border-radius:8px;padding:10px 20px;font-weight:600;
+            transition:background .15s ease,border-color .15s ease,color .15s ease
+        }
+        #confirmPasswordModal.is-block-action #confirmPwCancel:hover,
+        #confirmPasswordModal.is-block-action #confirmPwCancel:focus-visible{
+            background:#F1F5F9;border-color:#CBD5E1;color:#334155;outline:none
+        }
+        #confirmPasswordModal.is-block-action #confirmPwSubmit.btn-block-act{
+            order:2;background:#DC2626;border:1px solid #DC2626;color:#FFFFFF;
+            border-radius:8px;padding:10px 20px;font-weight:600;
+            transition:background .15s ease,border-color .15s ease,opacity .15s ease,box-shadow .15s ease
+        }
+        #confirmPasswordModal.is-block-action #confirmPwSubmit.btn-block-act:hover:not(:disabled),
+        #confirmPasswordModal.is-block-action #confirmPwSubmit.btn-block-act:focus-visible:not(:disabled){
+            background:#B91C1C;border-color:#B91C1C;color:#FFFFFF;outline:none;
+            box-shadow:0 0 0 3px rgba(220,38,38,.18)
+        }
+        #confirmPasswordModal.is-block-action #confirmPwSubmit.btn-block-act:disabled{
+            background:#FCA5A5;border-color:#FCA5A5;color:#FFFFFF;cursor:not-allowed;opacity:1
+        }
+        #confirmPwSubmit.btn-unblock-act{background:#166534;border-color:#166534;color:#fff}
+    </style>
+<script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+
+<body data-page="accounts">
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU">
+                <h2>CSU Volleyball System</h2><span class="role-badge">Super Administrator</span>
+            </div>
+            <nav class="sidebar-nav" id="sidebar-nav"></nav>
+        </aside>
+        <div class="main">
+            <header class="topbar">
+                <h1>Account Management</h1>
+                <div><button class="btn btn-primary" onclick="logout()">Logout</button></div>
+            </header>
+            <main class="page">
+                <div id="alert-box"></div>
+
+                <!-- Hero Banner -->
+                <div class="page-hero">
+                    <div class="page-hero-left">
+                        <p class="page-hero-eyebrow">Super Administrator</p>
+                        <h2 class="page-hero-title"><i class="fa-solid fa-users-gear" style="margin-right:.5rem;opacity:.85"></i>Account Management</h2>
+                    </div>
+                    <div class="page-hero-right">
+                        <button type="button" class="btn-create" onclick="openCreateAdmin()">
+                            <i class="fa-solid fa-user-plus"></i> Create Account
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Main Card -->
+                <div class="acct-card">
+                    <div class="acct-card-head">
+                        <div class="head-icon"><i class="fa-solid fa-list-ul"></i></div>
+                        <h3>All Accounts</h3>
+                    </div>
+                    <div class="acct-search">
+                        <div class="acct-search-wrap">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="search" placeholder="Type Employee ID or name..." autocomplete="off">
+                        </div>
+                        <select id="role-filter">
+                            <option value="">All Roles</option>
+                            <option value="super_admin">Super Administrator</option>
+                            <option value="admin">Administrator</option>
+                            <option value="user">User</option>
+                        </select>
+                        <span class="status-filter-wrap">
+                        <select id="status-filter" aria-label="Filter by status">
+                            <option value="">All Status</option>
+                            <option value="active">Active</option>
+                            <option value="pending_block" id="opt-pending-block">Pending Block</option>
+                            <option value="pending_unblock">Pending Unblock</option>
+                            <option value="pending_delete" id="opt-pending-delete">Pending Delete</option>
+                            <option value="blocked">Blocked</option>
+                            <option value="inactive">Inactive</option>
+                        </select>
+                        <span class="pending-count-chip" id="pending-block-count" hidden aria-live="polite"></span>
+                        </span>
+                        <button class="btn-search" onclick="load(1)">
+                            <i class="fa-solid fa-magnifying-glass"></i> Search
+                        </button>
+                    </div>
+                    <div class="acct-table-wrap">
+                        <table class="acct-table" id="accounts-table">
+                            <thead>
+                                <tr>
+                                    <th>Employee</th>
+                                    <th>Username</th>
+                                    <th>Email</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tbody"></tbody>
+                        </table>
+                    </div>
+                    <div class="acct-pager">
+                        <div id="pager" class="pager"></div>
+                    </div>
+                </div>
+
+            </main>
+            <footer class="panel-footer">&copy; Caraga State University 2025</footer>
+        </div>
+    </div>
+    <div class="modal-overlay" id="createAdminModal">
+        <div class="modal create-admin-modal create-slim-modal">
+            <h3>Create Account</h3>
+            <div class="edit-modal-body">
+            <form name="myform" id="registerForm" class="edit-modal-main" method="post" novalidate>
+                <div class="role-select-row role-field-block">
+                    <div class="form-group">
+                        <label for="role">Select Role <span class="required">*</span></label>
+                        <select name="role" id="role" required>
+                            <option value="">Select role</option>
+                            <option value="super_admin">Super Administrator</option>
+                            <option value="admin">Administrator</option>
+                            <option value="user">User</option>
+                        </select>
+                        <div id="roleError" class="error-message"></div>
+                    </div>
+                    <div class="form-group e-priv-toggle-wrap rpp-toggle-wrap" id="c-priv-toggle-wrap" hidden>
+                        <label>Privileges</label>
+                        <button type="button" class="e-priv-toggle rpp-toggle-btn" id="c-priv-toggle">
+                            <i class="fa-solid fa-shield-halved"></i> <span>View privileges</span>
+                        </button>
+                    </div>
+                </div>
+                <div class="form-grid slim-grid">
+                    <div class="form-group"><label for="idNumber">ID Number</label><input type="text" name="ID"
+                            id="idNumber" readonly></div>
+                    <div class="form-group"><label for="Username">Username <span class="required">*</span></label><input
+                            type="text" name="Username" id="Username" minlength="6" maxlength="25" required>
+                        <div id="usernameError" class="error-message"></div>
+                        <div id="UsernameHint" class="hint-message"></div>
+                    </div>
+                    <div class="form-group email-span"><label for="email">Email <span class="required">*</span></label>
+                        <input type="text" name="email" id="email" required
+                            oninput="validateEmail(this.value, this, 'input')"
+                            onblur="validateEmail(this.value, this, 'blur')">
+                        <div id="emailError" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label for="Password">Temporary Password <span class="required">*</span></label>
+                        <div class="input-container">
+                            <input type="password" id="Password" name="password" minlength="8" maxlength="20" required autocomplete="new-password">
+                            <i class="fa-solid fa-eye" id="toggleRegPassword" title="Show or hide password"></i>
+                        </div>
+                        <div id="passwordError" class="error-message"></div>
+                        <div id="passwordStrength" class="strength-message"></div>
+                    </div>
+                    <div class="form-group"><label for="RePassword">Confirm Temporary Password <span class="required">*</span></label>
+                        <div class="input-container">
+                            <input type="password" id="RePassword" name="repassword" minlength="8" maxlength="20" required autocomplete="new-password">
+                            <i class="fa-solid fa-eye" id="toggleRegRePassword" title="Show or hide password"></i>
+                        </div>
+                        <div id="confirmPasswordError" class="error-message"></div>
+                    </div>
+                </div>
+                <div class="action-btns" style="margin-top:.55rem">
+                    <button type="submit" class="btn btn-success">Create Account</button>
+                    <button type="button" class="btn btn-outline"
+                        onclick="closeModal('createAdminModal')">Cancel</button>
+                </div>
+            </form>
+            <aside class="edit-modal-side rpp-side" id="create-priv-side" hidden>
+                <div class="edit-modal-side-head">
+                    <span><i class="fa-solid fa-user-shield"></i> Role privileges</span>
+                    <button type="button" class="edit-side-close rpp-side-close" title="Hide"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="create-role-priv-preview" class="role-priv-preview" hidden></div>
+            </aside>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="editModal">
+        <div class="modal modal-wide edit-account-modal">
+            <h3>Update Account</h3>
+            <p class="notice">Update the account information, then click Save.</p>
+            <div class="edit-modal-body">
+            <form id="editForm" class="edit-modal-main" novalidate><input type="hidden" name="id" id="e-id"><input type="hidden" name="confirm_password" id="e-confirm-password">
+                <h4 class="modal-section">Personal Information</h4>
+                <div class="form-grid">
+                    <div class="form-group"><label>ID Number</label><input id="e-idn" readonly></div>
+                    <div class="form-group"><label>First Name <span class="required">*</span></label><input
+                            name="first_name" id="e-fn" minlength="2" maxlength="25" required>
+                        <div id="e-fn-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Middle Name <span class="optional">optional</span></label><input
+                            name="middle_name" id="e-mn" minlength="2" maxlength="25">
+                        <div id="e-mn-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Last Name <span class="required">*</span></label><input
+                            name="last_name" id="e-ln" minlength="2" maxlength="25" required>
+                        <div id="e-ln-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Suffix <span class="optional">optional</span></label><input
+                            name="suffix" id="e-sx" maxlength="10" placeholder="Jr, Sr, I–VII">
+                        <div id="e-sx-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Birthday <span class="required">*</span></label><input type="date"
+                            name="birthday" id="e-bd" required>
+                        <div id="e-bd-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Age <span class="required">*</span></label><input type="number"
+                            name="age" id="e-age" min="0" required readonly>
+                        <div id="e-age-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Sex <span class="required">*</span></label><select name="gender"
+                            id="e-gd" required>
+                            <option value="">Sex</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                        </select>
+                        <div id="e-gd-err" class="error-message"></div>
+                    </div>
+                </div>
+                <h4 class="modal-section">Account Information</h4>
+                <div class="form-grid">
+                    <div class="form-group"><label>Email <span class="required">*</span></label><input name="email"
+                            id="e-em" type="text" required
+                            oninput="validateEmail(this.value, this, 'input')"
+                            onblur="validateEmail(this.value, this, 'blur')">
+                        <div id="e-em-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Username <span class="required">*</span></label><input
+                            name="username" id="e-un" minlength="6" maxlength="25" required>
+                        <div id="e-un-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Role <span class="required">*</span></label><select name="role"
+                            id="e-role" required>
+                            <option value="super_admin">Super Admin</option>
+                            <option value="admin">Administrator</option>
+                            <option value="user">User</option>
+                        </select>
+                        <div id="e-role-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group e-priv-toggle-wrap rpp-toggle-wrap" id="e-priv-toggle-wrap" hidden>
+                        <label>Privileges</label>
+                        <button type="button" class="e-priv-toggle rpp-toggle-btn" id="e-priv-toggle">
+                            <i class="fa-solid fa-shield-halved"></i> <span>View privileges</span>
+                        </button>
+                    </div>
+                </div>
+                <h4 class="modal-section">Address Information</h4>
+                <div class="form-grid">
+                    <div class="form-group"><label>Street/Purok <span class="required">*</span></label><input
+                            name="street" id="e-st" minlength="2" maxlength="25" required>
+                        <div id="e-st-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Barangay <span class="required">*</span></label><input
+                            name="barangay" id="e-br" minlength="2" maxlength="25" required>
+                        <div id="e-br-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>City <span class="required">*</span></label><input name="city"
+                            id="e-ct" minlength="2" maxlength="25" required>
+                        <div id="e-ct-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Province <span class="required">*</span></label><input
+                            name="province" id="e-pv" minlength="2" maxlength="25" required>
+                        <div id="e-pv-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Country <span class="required">*</span></label><input name="country"
+                            id="e-co" minlength="2" maxlength="25" required>
+                        <div id="e-co-err" class="error-message"></div>
+                    </div>
+                    <div class="form-group"><label>Zip Code <span class="required">*</span></label><input
+                            name="zip_code" id="e-zp" required>
+                        <div id="e-zp-err" class="error-message"></div>
+                    </div>
+                </div>
+                <div class="action-btns" style="margin-top:1rem"><button type="submit"
+                        class="btn btn-success">Save</button><button type="button" class="btn btn-outline"
+                        onclick="closeModal('editModal')">Cancel</button></div>
+            </form>
+            <aside class="edit-modal-side rpp-side" id="edit-priv-side" hidden>
+                <div class="edit-modal-side-head">
+                    <span><i class="fa-solid fa-user-shield"></i> Role privileges</span>
+                    <button type="button" class="edit-side-close rpp-side-close" id="e-priv-close" title="Hide"><i class="fa-solid fa-xmark"></i></button>
+                </div>
+                <div id="edit-role-priv-preview" class="role-priv-preview" hidden></div>
+            </aside>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="confirmPasswordModal">
+        <div class="modal create-slim-modal">
+            <h3 id="confirmPwTitle">Confirm Password</h3>
+            <p class="slim-hint" id="confirmPwHint">Enter your login password to continue.</p>
+            <div id="confirmAccountSummary" class="confirm-acct-summary" style="display:none" aria-live="polite"></div>
+            <div id="confirmBlockWarning" class="confirm-block-warning" role="note" aria-hidden="true">
+                <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
+                <span>This user will no longer be able to log in after being blocked.</span>
+            </div>
+            <div class="form-group" id="confirmRoleGroup" style="display:none">
+                <label for="confirmRestoreRole">Restore as <span class="required">*</span></label>
+                <select id="confirmRestoreRole">
+                    <option value="">Select role</option>
+                    <option value="super_admin">Super Administrator</option>
+                    <option value="admin">Administrator</option>
+                    <option value="user">User</option>
+                </select>
+                <p class="slim-hint" id="confirmRestoreRoleHint" style="margin:.35rem 0 0"></p>
+                <div id="confirmRestoreRoleError" class="error-message"></div>
+            </div>
+            <div class="form-group" id="confirmReasonGroup" style="display:none">
+                <label for="confirmActionReason">Reason <span class="required">*</span></label>
+                <textarea id="confirmActionReason" rows="3" maxlength="500" placeholder="Explain why you are doing this action..." aria-required="true"></textarea>
+                <div id="confirmActionReasonError" class="error-message"></div>
+            </div>
+            <div class="form-group">
+                <label for="confirmLoginPassword">Password <span class="required">*</span></label>
+                <div class="input-container">
+                    <input type="password" id="confirmLoginPassword" autocomplete="current-password" aria-required="true">
+                    <i class="fa-solid fa-eye" id="toggleConfirmLoginPassword" title="Show or hide password" role="button" tabindex="0" aria-label="Show password"></i>
+                </div>
+                <div id="confirmLoginPasswordError" class="error-message"></div>
+            </div>
+            <div class="action-btns" style="margin-top:1rem">
+                <button type="button" class="btn btn-outline" id="confirmPwCancel">Cancel</button>
+                <button type="button" class="btn btn-success" id="confirmPwSubmit">Confirm</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="viewModal">
+        <div class="modal modal-wide view-modal" role="dialog" aria-modal="true" aria-labelledby="view-details-title">
+            <div class="vd-head"><h3 id="view-details-title">Account Details</h3><button type="button" class="vd-x" aria-label="Close account details" onclick="closeModal('viewModal')">&times;</button></div>
+            <div id="view-details-body"></div>
+            <div class="action-btns vd-actions">
+                <button type="button" class="btn btn-outline" onclick="closeModal('viewModal')">Close</button>
+            </div>
+        </div>
+    </div>
+    <div class="modal-overlay" id="privModal">
+        <div class="modal modal-wide priv-modal">
+            <div class="priv-modal-head">
+                <div class="priv-avatar" id="priv-avatar">AD</div>
+                <div>
+                    <h3 id="priv-title">Manage Privileges</h3>
+                    <p class="priv-modal-sub" id="priv-sub">Toggle a permission to show or hide it on their panel.</p>
+                </div>
+            </div>
+            <div id="priv-role-banner" class="role-priv-preview is-admin rpp-open" hidden>
+                <div class="rpp-head">
+                    <span class="rpp-avatar" id="priv-restore-avatar"><i class="fa-solid fa-user-shield"></i></span>
+                    <div class="rpp-head-text">
+                        <strong id="priv-restore-title">Restore Super Administrator</strong>
+                        <p id="priv-restore-copy">Select the role this account should have after unblock. Privileges update based on the role you choose.</p>
+                    </div>
+                </div>
+                <div id="priv-restore-role-wrap" class="priv-restore-role-wrap">
+                    <label for="priv-restore-role">Restore as <span class="required">*</span></label>
+                    <select id="priv-restore-role">
+                        <option value="">Select role</option>
+                        <option value="super_admin">Super Administrator</option>
+                        <option value="admin">Administrator</option>
+                        <option value="user">User</option>
+                    </select>
+                    <p class="slim-hint" id="priv-restore-role-hint">Select Super Administrator, Administrator, or User.</p>
+                    <div id="priv-restore-role-error" class="error-message"></div>
+                </div>
+            </div>
+            <p id="priv-user-note" class="priv-user-note" hidden>This account will return as a User with normal user access only. No Administrator privileges will be assigned.</p>
+            <form id="privForm">
+                <input type="hidden" name="id" id="priv-id">
+                <div class="priv-groups" id="priv-groups"></div>
+                <div class="priv-modal-foot">
+                    <button type="submit" class="btn btn-success" id="priv-save-btn"><i class="fa-solid fa-floppy-disk"></i> Save Privileges</button>
+                    <button type="button" class="btn btn-success" id="priv-unblock-btn" style="display:none" onclick="confirmFormerSaUnblock()"><i class="fa-solid fa-check"></i> Confirm</button>
+                    <button type="button" class="btn btn-outline" id="priv-close-btn" onclick="closeModal('privModal')">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <script src="../javascript/common.js?v=audit1"></script>
+    <script src="../../javascript/confirm-password.js?v=delreq2"></script>
+    <script src="../../javascript/role-privileges-preview.js?v=defpriv8"></script>
+    <script src="../../javascript/email-validation.js?v=email1"></script>
+    <script src="../../javascript/generate_id.js?v=modal1"></script>
+    <script src="../../javascript/check_user.js?v=fresh3"></script>
+    <script src="../javascript/create-account.js?v=emailnotify1"></script>
+    <script src="../javascript/edit-validate.js?v=noph1"></script>
+    <script src="../javascript/privileges.js?v=privpw1"></script>
+    <script src="../../javascript/clickable-rows.js?v=1"></script>
+<script src="../javascript/accounts.js?v=viewonly2"></script>
+</body>
+
+</html>

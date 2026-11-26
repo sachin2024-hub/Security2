@@ -1,0 +1,10 @@
+Options -Indexes
+
+<FilesMatch "\.js$">
+    Require all denied
+    <RequireAny>
+        Require expr %{HTTP_REFERER} =~ m#^https?://[^/]+/IT107#
+    </RequireAny>
+</FilesMatch>
+
+ErrorDocument 403 /IT107%20semi_final_part1/html/404.html

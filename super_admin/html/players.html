@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Player Management</title>
+<link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+<link rel="stylesheet" href="../css/create-account.css?v=email1">
+<link rel="stylesheet" href="../css/players.css?v=blk1"><script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="players">
+<div class="layout">
+<aside class="sidebar"><div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU"><h2>CSU Volleyball System</h2><span class="role-badge">Super Administrator</span></div><nav class="sidebar-nav" id="sidebar-nav"></nav></aside>
+<div class="main">
+<header class="topbar"><h1>Player Management</h1><div><button class="btn btn-primary" onclick="logout()">Logout</button></div></header>
+<main class="page"><div id="alert-box"></div>
+
+<section class="pl-stats" aria-label="Player summary">
+  <button type="button" class="pl-stat active" data-filter=""><div class="pl-stat-icon all">&#9776;</div><div><b id="st-all">–</b><span>All players</span></div></button>
+  <button type="button" class="pl-stat" data-filter="active"><div class="pl-stat-icon active">&#10003;</div><div><b id="st-active">–</b><span>Active</span></div></button>
+  <button type="button" class="pl-stat" data-filter="injured"><div class="pl-stat-icon injured">&#10010;</div><div><b id="st-injured">–</b><span>Injured</span></div></button>
+  <button type="button" class="pl-stat" data-filter="inactive"><div class="pl-stat-icon inactive">&#8856;</div><div><b id="st-inactive">–</b><span>Inactive</span></div></button>
+</section>
+
+<div class="pl-card">
+  <div class="pl-head">
+    <div><h3>Players</h3><p>Manage rosters, positions and team assignments.</p></div>
+    <button class="pl-btn-add" onclick="openAdd()">+ Add Player</button>
+  </div>
+  <div class="pl-toolbar">
+    <div class="pl-search">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input type="text" id="search" placeholder="Search Employee ID or name…" autocomplete="off">
+    </div>
+    <div class="pl-chips" id="status-chips">
+      <button type="button" class="pl-chip active" data-filter="">All</button>
+      <button type="button" class="pl-chip" data-filter="active">Active</button>
+      <button type="button" class="pl-chip" data-filter="injured">Injured</button>
+      <button type="button" class="pl-chip" data-filter="inactive">Inactive</button>
+    </div>
+  </div>
+  <div class="pl-table-wrap">
+    <table class="pl-table">
+      <thead><tr><th>Player</th><th>Position</th><th>Jersey</th><th>Status</th><th>Team</th><th style="text-align:right">Actions</th></tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+  <div id="pager" class="pager"></div>
+</div>
+</main><footer class="panel-footer">&copy; Caraga State University 2025</footer></div></div>
+
+<!-- Add / Edit -->
+<div class="modal-overlay" id="formModal"><div class="modal">
+  <div class="pl-modal-head"><h3 id="formTitle">Add Player</h3><button type="button" class="pl-x" onclick="closeModal('formModal')" aria-label="Close">&times;</button></div>
+  <form id="playerForm">
+    <input type="hidden" name="id" id="f-id">
+    <div class="pl-modal-body"><div class="pl-form">
+      <div><label for="f-fn">First name</label><input name="first_name" id="f-fn" required></div>
+      <div><label for="f-ln">Last name</label><input name="last_name" id="f-ln" required></div>
+      <div><label for="f-em">Email</label><input name="email" id="f-em" type="email"></div>
+      <div><label for="f-ph">Phone</label><input name="phone" id="f-ph"></div>
+      <div><label for="f-pos">Position</label><select name="position" id="f-pos"><option>Setter</option><option>Outside Hitter</option><option>Middle Blocker</option><option>Opposite Hitter</option><option>Libero</option></select></div>
+      <div><label for="f-jer">Jersey #</label><input name="jersey_number" id="f-jer" type="number" min="0" max="99"></div>
+      <div><label for="f-st">Status</label><select name="status" id="f-st"><option value="active">Active</option><option value="injured">Injured</option><option value="inactive">Inactive</option></select></div>
+      <div><label for="f-team">Team</label><select name="team_id" id="f-team"><option value="">Unassigned</option></select></div>
+    </div></div>
+    <div class="pl-modal-foot"><button type="button" class="pl-btn" onclick="closeModal('formModal')">Cancel</button><button type="submit" class="pl-btn primary" id="f-submit">Save</button></div>
+  </form>
+</div></div>
+
+<!-- View -->
+<div class="modal-overlay" id="viewModal"><div class="modal">
+  <div class="pl-modal-head"><h3>Player Profile</h3><button type="button" class="pl-x" onclick="closeModal('viewModal')" aria-label="Close">&times;</button></div>
+  <div class="pl-modal-body" id="viewBody"></div>
+  <div class="pl-modal-foot"><button type="button" class="pl-btn" onclick="closeModal('viewModal')">Close</button></div>
+</div></div>
+
+<!-- Assign team -->
+<div class="modal-overlay" id="teamModal"><div class="modal">
+  <div class="pl-modal-head"><h3>Team Assignment</h3><button type="button" class="pl-x" onclick="closeModal('teamModal')" aria-label="Close">&times;</button></div>
+  <div class="pl-modal-body">
+    <p class="pl-confirm-text" id="teamIntro" style="margin-bottom:.9rem"></p>
+    <div class="pl-form"><div class="full"><label for="t-select">Team</label><select id="t-select"></select></div></div>
+  </div>
+  <div class="pl-modal-foot">
+    <button type="button" class="pl-btn danger" id="t-remove" style="margin-right:auto">Remove from team</button>
+    <button type="button" class="pl-btn" onclick="closeModal('teamModal')">Cancel</button>
+    <button type="button" class="pl-btn primary" id="t-save">Assign</button>
+  </div>
+</div></div>
+
+<!-- Delete -->
+<div class="modal-overlay" id="delModal"><div class="modal">
+  <div class="pl-modal-head"><h3>Delete Player</h3><button type="button" class="pl-x" onclick="closeModal('delModal')" aria-label="Close">&times;</button></div>
+  <div class="pl-modal-body"><p class="pl-confirm-text" id="delText"></p></div>
+  <div class="pl-modal-foot"><button type="button" class="pl-btn" onclick="closeModal('delModal')">Cancel</button><button type="button" class="pl-btn danger" id="d-confirm">Delete permanently</button></div>
+</div></div>
+
+<script src="../javascript/common.js?v=audit1"></script><script src="../../javascript/confirm-password.js?v=delreq2"></script><script src="../javascript/players.js?v=blk1"></script></body></html>

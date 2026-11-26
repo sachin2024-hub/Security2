@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Statistics - Admin</title><link rel="stylesheet" href="../css/panel.css?v=reasonbox1"><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"><script src="../../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="statistics">
+<div class="layout">
+<aside class="sidebar"><div class="sidebar-header"><img src="../../images/logo.jpg" alt="CSU"><h2>CSU Volleyball System</h2><span class="role-badge">Administrator</span></div><nav class="sidebar-nav" id="sidebar-nav"></nav></aside>
+<div class="main">
+<header class="topbar"><h1>Statistics</h1><div><button class="btn btn-primary" onclick="logout()">Logout</button></div></header>
+<main class="page"><div id="alert-box"></div>
+<div class="stats-grid">
+<div class="stat-card"><div class="stat-value" id="ov-wins">-</div><div class="stat-label">Overall Wins</div></div>
+<div class="stat-card"><div class="stat-value" id="ov-losses">-</div><div class="stat-label">Overall Losses</div></div>
+<div class="stat-card"><div class="stat-value" id="ov-rate">-</div><div class="stat-label">Overall Win Rate</div></div>
+</div>
+<div class="tabs">
+<button class="tab-btn active" onclick="showTab(this,'player')">Player Statistics</button>
+<button class="tab-btn" onclick="showTab(this,'team')">Team Statistics</button>
+<button class="tab-btn" onclick="showTab(this,'games')">Game Results</button>
+<button class="tab-btn" onclick="showTab(this,'records')">Win/Loss Records</button>
+</div>
+
+<div class="card" id="tab-player">
+<div class="card-header"><h3>Player Statistics</h3></div>
+<div class="filter-note" id="p-filter-note" hidden></div>
+<table class="data-table"><thead><tr><th>Player</th><th>Status</th><th>Games</th><th>Points</th><th>Kills</th><th>Aces</th><th>Blocks</th><th>Digs</th><th>Assists</th><th>Errors</th><th id="stats-edit-th" style="display:none">Actions</th></tr></thead><tbody id="pstats"></tbody></table>
+<div id="p-pager" class="pager"></div>
+</div>
+
+<div class="card" id="tab-team" style="display:none">
+<div class="card-header"><h3>Team Statistics</h3></div>
+<table class="data-table"><thead><tr><th>Team</th><th>Rank</th><th>Wins</th><th>Losses</th><th>Total Games</th><th>Win Rate</th></tr></thead><tbody id="tstats"></tbody></table>
+<div id="t-pager" class="pager"></div>
+</div>
+
+<div class="card" id="tab-games" style="display:none">
+<div class="card-header"><h3>Game Results</h3></div>
+<table class="data-table"><thead><tr><th>Date</th><th>Match</th><th>Score</th><th>Status</th></tr></thead><tbody id="games"></tbody></table>
+<div id="g-pager" class="pager"></div>
+</div>
+
+<div class="card" id="tab-records" style="display:none">
+<div class="card-header"><h3>Win / Loss Records</h3></div>
+<table class="data-table"><thead><tr><th>Team</th><th>Wins</th><th>Losses</th><th>Record</th><th>Win Rate</th></tr></thead><tbody id="records"></tbody></table>
+<div id="r-pager" class="pager"></div>
+</div>
+</main>
+<footer class="panel-footer">&copy; Caraga State University 2025 - Administrator Panel</footer>
+</div></div>
+<div class="modal-overlay" id="statsModal"><div class="modal"><h3>Edit Player Statistics</h3>
+<p class="notice" id="st-name"></p>
+<form id="statsForm"><input type="hidden" name="player_id" id="st-id">
+<div class="form-grid">
+<div class="form-group"><label>Games Played</label><input type="number" min="0" name="games_played" id="st-games_played"></div>
+<div class="form-group"><label>Points</label><input type="number" min="0" name="points" id="st-points"></div>
+<div class="form-group"><label>Kills</label><input type="number" min="0" name="kills" id="st-kills"></div>
+<div class="form-group"><label>Aces</label><input type="number" min="0" name="aces" id="st-aces"></div>
+<div class="form-group"><label>Blocks</label><input type="number" min="0" name="blocks" id="st-blocks"></div>
+<div class="form-group"><label>Digs</label><input type="number" min="0" name="digs" id="st-digs"></div>
+<div class="form-group"><label>Assists</label><input type="number" min="0" name="assists" id="st-assists"></div>
+<div class="form-group"><label>Errors</label><input type="number" min="0" name="errors" id="st-errors"></div>
+</div>
+<div class="action-btns" style="margin-top:1rem"><button type="submit" class="btn btn-success">Save</button><button type="button" class="btn btn-outline" onclick="closeModal('statsModal')">Cancel</button></div>
+</form></div></div>
+<script src="../javascript/common.js?v=audit2"></script><script src="../../javascript/confirm-password.js?v=loginpw1"></script><script src="../javascript/statistics.js?v=everyact1"></script>
+</body></html>

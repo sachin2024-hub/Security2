@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Dashboard</title>
+    <link rel="stylesheet" href="../css/dashboard.css?v=link1">
+<script src="../javascript/sidebar-toggle.js?v=1"></script>
+</head>
+<body data-page="dashboard">
+<header class="dashboard-header">
+    <div class="header-content">
+        <h1 class="header-title">My Dashboard</h1>
+        <div class="header-right">
+            <span class="welcome-text">Welcome, <strong id="username">Player</strong>!</span>
+            <button class="logout-btn" onclick="logout()">Logout</button>
+        </div>
+    </div>
+</header>
+<main class="dashboard-main">
+    <div class="dashboard-container">
+        <section class="hero-section">
+            <div class="hero-content">
+                <div class="hero-icon">🏐</div>
+                <h2 class="hero-title">My Dashboard</h2>
+                <p class="hero-subtitle">View your personal performance, team, and statistics</p>
+            </div>
+        </section>
+        <section class="stats-grid">
+            <a class="stat-card" href="my-team.html"><div class="stat-icon" data-icon="team"></div><div><div class="stat-number" id="my-team">-</div><div class="stat-label">My Team</div></div></a>
+            <a class="stat-card" href="profile.html"><div class="stat-icon" data-icon="jersey"></div><div><div class="stat-number" id="my-jersey">-</div><div class="stat-label">My Jersey Number</div></div></a>
+            <a class="stat-card" href="profile.html"><div class="stat-icon" data-icon="position"></div><div><div class="stat-number" id="my-position">-</div><div class="stat-label">My Position</div></div></a>
+            <a class="stat-card" href="profile.html"><div class="stat-icon" data-icon="status"></div><div><div class="stat-number" id="my-status">-</div><div class="stat-label">My Status</div></div></a>
+            <a class="stat-card" href="my-statistics.html"><div class="stat-icon" data-icon="games"></div><div><div class="stat-number" id="games-played">0</div><div class="stat-label">Games Played</div></div></a>
+            <a class="stat-card" href="my-statistics.html"><div class="stat-icon" data-icon="wins"></div><div><div class="stat-number" id="wins">0</div><div class="stat-label">Wins</div></div></a>
+            <a class="stat-card" href="my-statistics.html"><div class="stat-icon" data-icon="losses"></div><div><div class="stat-number" id="losses">0</div><div class="stat-label">Losses</div></div></a>
+            <a class="stat-card" href="my-statistics.html"><div class="stat-icon" data-icon="rate"></div><div><div class="stat-number" id="win-rate">0%</div><div class="stat-label">Win Rate</div></div></a>
+        </section>
+        <section class="glass-card">
+            <h3 class="section-title">Latest Announcements</h3>
+            <div id="dash-announcements"><p class="muted">Loading...</p></div>
+        </section>
+        <section class="glass-card">
+            <h3 class="section-title">Personal Statistics</h3>
+            <div class="stats-grid" id="personal-stats"></div>
+        </section>
+    </div>
+</main>
+<footer class="dashboard-footer"><p>&copy; Caraga State University 2025 - Volleyball Management System</p></footer>
+<script src="../javascript/player.js?v=live1"></script>
+<script src="../javascript/dashboard.js?v=live1"></script>
+<script src="../javascript/disable_back.js"></script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Your Information | CSU Volleyball System</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+    <link rel="stylesheet" href="../css/register.css?v=nav6">
+    <style>
+        html, body { overflow: auto; min-height: 100%; }
+        .register-sub { color: rgba(255,255,255,.88); margin: 0 0 12px; font-size: 14px; }
+    </style>
+</head>
+<body>
+    <ul class="bg-bubbles" aria-hidden="true">
+        <li></li><li></li><li></li><li></li><li></li>
+        <li></li><li></li><li></li><li></li><li></li>
+    </ul>
+    <header>
+     <div class="container">
+        <div class="brand">
+          <img src="../images/Caraga_State.png" alt="Caraga State University" class="brand-mark" />
+          <img src="../images/Caraga.png" alt="Caraga State University" class="brand-text" />
+        </div>
+        <nav class="nav">
+          <a href="home.html">Home</a>
+          <a href="login.html">Login</a>
+        </nav>
+    </div>
+     </header>
+
+     <div class="register">
+        <div class="register-head">
+            <img src="../images/Caraga_State.png" alt="" class="register-badge">
+            <div>
+                <span class="register-kicker">Caraga State University</span>
+                <h1>Complete your information</h1>
+            </div>
+        </div>
+        <p class="register-sub" id="welcomeLine">Fill in your personal details to finish your account.</p>
+        <div id="formMessage" class="error-message" style="margin-bottom:12px"></div>
+        <form id="profileForm" method="post" novalidate>
+            <h2>Personal Information</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>ID Number</label>
+                    <input type="text" id="idNumber" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="fname">First Name <span class="required">*</span></label>
+                    <input type="text" name="fname" id="fname" minlength="2" maxlength="25" required oninput="validateFname()">
+                    <div id="fnameError" class="error-message"></div>
+                </div>
+                <div class="form-group">
+                    <label for="middleName">Middle Name <span class="optional">optional</span></label>
+                    <input type="text" name="MiddleName" id="middleName" minlength="2" maxlength="25" oninput="validateMiddleName()">
+                    <div id="middleNameError" class="error-message"></div>
+                </div>
+                <div class="form-group">
+                    <label for="LastName">Last Name <span class="required">*</span></label>
+                    <input type="text" name="LastName" id="LastName" minlength="2" maxlength="25" required oninput="validateLastName()">
+                    <div id="lastNameError" class="error-message"></div>
+                </div>
+                <div class="form-group">
+                    <label for="suffix">Suffix <span class="optional">optional</span></label>
+                    <input type="text" name="suffix" id="suffix" maxlength="10" oninput="validateSuffix()">
+                    <div id="suffixError" class="error-message"></div>
+                </div>
+                <div class="form-group">
+                    <label for="birthday">Birthday <span class="required">*</span></label>
+                    <input type="date" name="birthday" id="birthday" onchange="calculateAge()" required>
+                    <div id="birthdayError" class="error-message"></div>
+                </div>
+                <div class="form-group">
+                    <label for="Age">Age <span class="required">*</span></label>
+                    <input type="number" name="Age" id="Age" min="0" required readonly>
+                    <div id="ageError" class="error-message"></div>
+                </div>
+                <div class="form-group">
+                    <label for="gender">Sex <span class="required">*</span></label>
+                    <select name="gender" id="gender" required>
+                        <option value="">Sex</option>
+                        <option value="Male">Male</option>
+                        <option value="Female">Female</option>
+                    </select>
+                    <div id="genderError" class="error-message"></div>
+                </div>
+            </div>
+
+            <h3>Address Information</h3>
+            <div class="address-grid">
+                <div class="form-group"><label for="Street">Street/Purok <span class="required">*</span></label>
+                    <input type="text" name="Street" id="Street" minlength="2" maxlength="25" required oninput="validateStreet()">
+                    <div id="streetError" class="error-message"></div>
+                </div>
+                <div class="form-group"><label for="Barangay">Barangay <span class="required">*</span></label>
+                    <input type="text" name="barangay" id="Barangay" minlength="2" maxlength="25" required oninput="validateBarangay()">
+                    <div id="barangayError" class="error-message"></div>
+                </div>
+                <div class="form-group"><label for="City">City <span class="required">*</span></label>
+                    <input type="text" name="City" id="City" minlength="2" maxlength="25" required oninput="validateCity()">
+                    <div id="cityError" class="error-message"></div>
+                </div>
+                <div class="form-group"><label for="Province">Province <span class="required">*</span></label>
+                    <input type="text" name="Province" id="Province" minlength="2" maxlength="25" required oninput="validateProvince()">
+                    <div id="provinceError" class="error-message"></div>
+                </div>
+                <div class="form-group"><label for="Country">Country <span class="required">*</span></label>
+                    <input type="text" name="Country" id="Country" minlength="2" maxlength="25" required oninput="validateCountry()">
+                    <div id="countryError" class="error-message"></div>
+                </div>
+                <div class="form-group"><label for="ZipCode">Zip Code <span class="required">*</span></label>
+                    <input type="number" name="ZipCode" id="ZipCode" min="1000" max="9999999999" required oninput="validateZipCode()">
+                    <div id="zipCodeError" class="error-message"></div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" name="submit">
+                    <span class="btn-text">Save &amp; Continue</span>
+                    <i class="fa-solid fa-arrow-right btn-icon"></i>
+                </button>
+            </div>
+        </form>
+    </div>
+    <footer>&copy;Caraga State University 2025</footer>
+    <script src="../javascript/register.js"></script>
+    <script src="../javascript/complete-profile.js?v=noemail1"></script>
+</body>
+</html>
