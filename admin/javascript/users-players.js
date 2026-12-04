@@ -170,8 +170,9 @@ async function loadUsers(page) {
         const canManage = canActOnAccount(u);
         const uiStatus = accountUiStatus(u);
         const isBlocked = u.account_status === 'blocked';
-        // Created by an admin but not yet logged in / profile not completed: view only
-        const viewOnly = u.role === 'admin' && u.registration_status && u.registration_status !== 'complete';
+        // View only while Inactive (not yet logged in) or while an Administrator profile is incomplete
+        const viewOnly = uiStatus === 'inactive'
+            || (u.role === 'admin' && u.registration_status && u.registration_status !== 'complete');
         const hasPending = pending.length > 0;
         const pendingBlock = u.pending_block || null;
         const pendingUnblock = u.pending_unblock || null;
@@ -198,7 +199,7 @@ async function loadUsers(page) {
                 items.push(`<button type="button" class="row-menu-item cancel-req" onclick='closeAcctMenus();cancelAdminRequest("unblock","account",${qid},${rid})'><i class="fa-solid fa-rotate-left"></i> Cancel Unblock Request</button>`);
             }
         } else if (viewOnly) {
-            // View only until the Administrator logs in and completes their profile
+            // View only: no Edit, Block, Delete, or Privileges until the account is Active
         } else {
             // Active or Blocked — no pending request
             if (canManage && hasPriv('edit_user_player') && !isBlocked) {
@@ -272,6 +273,10 @@ async function editUser(id) {
     const u = d.account || {};
     if (u.account_status === 'blocked') {
         alertBox('alert-box', 'This account is blocked. Unblock it before editing.', 'error');
+        return;
+    }
+    if (u.account_status === 'inactive') {
+        alertBox('alert-box', 'This account is view-only until it logs in and becomes Active.', 'error');
         return;
     }
     if ((u.pending_requests || []).length || (cached && (cached.pending_requests || []).length)) {
@@ -391,7 +396,8 @@ async function viewUser(id) {
     if (editBtn) {
         const blocked = a.account_status === 'blocked' || (cached && cached.account_status === 'blocked');
         const pending = (cached && (cached.pending_requests || []).length) || 0;
-        const viewOnly = a.role === 'admin' && a.registration_status && a.registration_status !== 'complete';
+        const viewOnly = (a.account_status || (cached && cached.account_status)) === 'inactive'
+            || (a.role === 'admin' && a.registration_status && a.registration_status !== 'complete');
         const canEdit = hasPriv('edit_user_player') && (!cached || canActOnAccount(cached)) && !blocked && !pending && !viewOnly;
         editBtn.style.display = canEdit ? '' : 'none';
         editBtn.disabled = !canEdit;

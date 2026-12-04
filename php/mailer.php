@@ -107,10 +107,10 @@ function sendOtpEmail($toEmail, $toName, $otp) {
         . '<p>Hi ' . $safeName . ',</p>'
         . '<p>Use this one-time password (OTP) to confirm your account and reset your password:</p>'
         . '<p style="font-size:28px;letter-spacing:8px;font-weight:800;color:#F97316;margin:18px 0">' . htmlspecialchars($otp, ENT_QUOTES, 'UTF-8') . '</p>'
-        . '<p>This OTP expires in <b>10 minutes</b>. If you did not request a password reset, you can ignore this email.</p>'
+        . '<p>This OTP expires in <b>5 minutes</b>. If you did not request a password reset, you can ignore this email.</p>'
         . '<p style="color:#64748b;font-size:13px">Caraga State University</p>'
         . '</div>';
-    $alt = "Your OTP code is: $otp\nThis code expires in 10 minutes.";
+    $alt = "Your OTP code is: $otp\nThis code expires in 5 minutes.";
     return sendHtmlEmail($toEmail, $toName, 'Your password reset OTP', $html, $alt);
 }
 

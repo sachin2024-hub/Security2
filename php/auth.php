@@ -292,15 +292,15 @@ function allPrivilegeKeys() {
 }
 
 /**
- * True for an Administrator created by a Super Admin who has not yet logged in
- * and completed their profile. Such accounts are view-only until then.
+ * True for view-only accounts: any Inactive account (not yet logged in), or an
+ * Administrator who has not yet completed their profile.
  */
 function accountProfileIncomplete($conn, $id) {
     $id = userKey($id);
     if (!hasUserKey($id)) {
         return false;
     }
-    $st = $conn->prepare("SELECT role, registration_status FROM users WHERE id_number=? LIMIT 1");
+    $st = $conn->prepare("SELECT role, registration_status, account_status FROM users WHERE id_number=? LIMIT 1");
     if (!$st) {
         return false;
     }
@@ -308,10 +308,16 @@ function accountProfileIncomplete($conn, $id) {
     $st->execute();
     $row = $st->get_result()->fetch_assoc();
     $st->close();
-    return $row && ($row['role'] ?? '') === 'admin' && ($row['registration_status'] ?? 'complete') !== 'complete';
+    if (!$row) {
+        return false;
+    }
+    if (($row['account_status'] ?? '') === 'inactive') {
+        return true;
+    }
+    return ($row['role'] ?? '') === 'admin' && ($row['registration_status'] ?? 'complete') !== 'complete';
 }
 
-const PROFILE_INCOMPLETE_MESSAGE = 'This account is view-only until the Administrator logs in and completes their profile.';
+const PROFILE_INCOMPLETE_MESSAGE = 'This account is view-only until it logs in and becomes Active.';
 
 /** Privileges every new Administrator starts with (Super Admin can change them). */
 function defaultAdminPrivileges() {
@@ -3096,6 +3102,13 @@ function listUserRegistrations($conn, $includePendingRequests = false) {
     $search = getInput('search');
     $month = getInput('month');
     $date = getInput('date');
+    // Optional date range and sorting; callers that omit them keep newest-first.
+    $from = (string)getInput('from');
+    $to = (string)getInput('to');
+    $from = preg_match('/^\d{4}-\d{2}-\d{2}$/', $from) ? $from : '';
+    $to = preg_match('/^\d{4}-\d{2}-\d{2}$/', $to) ? $to : '';
+    $sortByName = getInput('sort') === 'name';
+    $dir = strtolower((string)getInput('dir', $sortByName ? 'asc' : 'desc')) === 'asc' ? 'ASC' : 'DESC';
 
     if ($filter === 'pending' || $filter === 'rejected') {
         $where = array('status = ?');
@@ -3124,6 +3137,16 @@ function listUserRegistrations($conn, $includePendingRequests = false) {
             $where[] = "DATE_FORMAT(created_at, '%Y-%m') = ?";
             $types .= 's';
             $params[] = $month;
+        }
+        if ($from !== '') {
+            $where[] = 'DATE(created_at) >= ?';
+            $types .= 's';
+            $params[] = $from;
+        }
+        if ($to !== '') {
+            $where[] = 'DATE(created_at) <= ?';
+            $types .= 's';
+            $params[] = $to;
         }
         $whereSql = implode(' AND ', $where);
         $regs = array();
@@ -3164,6 +3187,16 @@ function listUserRegistrations($conn, $includePendingRequests = false) {
             $userTypes .= 's';
             $userParams[] = $month;
         }
+        if ($from !== '') {
+            $userWhere[] = 'DATE(created_at) >= ?';
+            $userTypes .= 's';
+            $userParams[] = $from;
+        }
+        if ($to !== '') {
+            $userWhere[] = 'DATE(created_at) <= ?';
+            $userTypes .= 's';
+            $userParams[] = $to;
+        }
         $userWhereSql = implode(' AND ', $userWhere);
         $userStmt = $conn->prepare("SELECT id_number, employee_id, first_name, last_name, email, username, approval_status, created_at, role FROM users WHERE $userWhereSql ORDER BY created_at DESC, id_number DESC");
         if ($userStmt) {
@@ -3182,8 +3215,16 @@ function listUserRegistrations($conn, $includePendingRequests = false) {
             $userStmt->close();
         }
 
-        usort($regs, function ($a, $b) {
-            return strcmp((string)($b['created_at'] ?? ''), (string)($a['created_at'] ?? ''));
+        usort($regs, function ($a, $b) use ($sortByName, $dir) {
+            if ($sortByName) {
+                $cmp = strcasecmp(
+                    trim(($a['first_name'] ?? '') . ' ' . ($a['last_name'] ?? '')),
+                    trim(($b['first_name'] ?? '') . ' ' . ($b['last_name'] ?? ''))
+                );
+            } else {
+                $cmp = strcmp((string)($a['created_at'] ?? ''), (string)($b['created_at'] ?? ''));
+            }
+            return $dir === 'ASC' ? $cmp : -$cmp;
         });
         list($regs, $total, $page, $pages, $perPage) = paginateArray($regs);
         return array_merge([
@@ -3230,8 +3271,22 @@ function listUserRegistrations($conn, $includePendingRequests = false) {
         $types .= 's';
         $params[] = $month;
     }
+    if ($hasCreated && $from !== '') {
+        $where[] = 'DATE(created_at) >= ?';
+        $types .= 's';
+        $params[] = $from;
+    }
+    if ($hasCreated && $to !== '') {
+        $where[] = 'DATE(created_at) <= ?';
+        $types .= 's';
+        $params[] = $to;
+    }
     $whereSql = implode(' AND ', $where);
-    $orderSql = $hasCreated ? 'ORDER BY created_at DESC, id_number DESC' : 'ORDER BY id_number DESC';
+    if ($sortByName) {
+        $orderSql = "ORDER BY first_name $dir, last_name $dir, id_number $dir";
+    } else {
+        $orderSql = $hasCreated ? "ORDER BY created_at $dir, id_number $dir" : "ORDER BY id_number $dir";
+    }
     $select = 'id_number, employee_id, first_name, last_name, email, username, approval_status, account_status'
         . ($hasCreated ? ', created_at' : '');
     list($regs, $total, $page, $pages, $perPage) = paginateRegistrationRows(
@@ -3264,6 +3319,62 @@ function listUserRegistrations($conn, $includePendingRequests = false) {
         'per_page' => $perPage,
         'pages' => $pages
     );
+}
+
+/** Totals for the stat cards and tab badges. Mirrors the filters in listUserRegistrations(). */
+function registrationStats($conn) {
+    ensurePendingRegistrationsTable($conn);
+    $week = 'created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)';
+    $month = "DATE_FORMAT(created_at,'%Y-%m') = DATE_FORMAT(NOW(),'%Y-%m')";
+    $count = function ($table, $where) use ($conn, $week, $month) {
+        $r = $conn->query("SELECT COUNT(*) total, SUM($week) week, SUM($month) month FROM $table WHERE $where");
+        $row = $r ? $r->fetch_assoc() : array();
+        return array((int)($row['total'] ?? 0), (int)($row['week'] ?? 0), (int)($row['month'] ?? 0));
+    };
+    $userRole = "(role='user' OR role IS NULL OR role='')";
+    $sum = function ($a, $b) { return array($a[0] + $b[0], $a[1] + $b[1], $a[2] + $b[2]); };
+
+    $pending = $sum(
+        $count('pending_registrations', pendingReadyWhere()),
+        $count('users', pendingCreatedAccountsWhere())
+    );
+    $rejected = $sum(
+        $count('pending_registrations', "status='rejected' AND IFNULL(role,'user')='user'"),
+        $count('users', "IFNULL(approval_status,'')='rejected' AND $userRole")
+    );
+    $approvedWhere = "$userRole AND IFNULL(approval_status,'approved')='approved' AND IFNULL(account_status,'active')!='blocked'";
+    $chk = $conn->query("SHOW TABLES LIKE 'delete_requests'");
+    if ($chk && $chk->num_rows > 0) {
+        $approvedWhere .= " AND id_number NOT IN (SELECT target_id FROM delete_requests WHERE target_type='account' AND status='approved' AND (request_type='delete' OR request_type IS NULL OR request_type=''))";
+    }
+    $approved = $count('users', $approvedWhere);
+
+    return array(
+        'pending' => $pending[0], 'pending_week' => $pending[1],
+        'approved' => $approved[0], 'approved_week' => $approved[1], 'approved_month' => $approved[2],
+        'rejected' => $rejected[0], 'rejected_week' => $rejected[1],
+        'total' => $pending[0] + $approved[0] + $rejected[0],
+        'total_week' => $pending[1] + $approved[1] + $rejected[1]
+    );
+}
+
+/** One registration for the details drawer. Never returns the password or security answers. */
+function registrationDetails($conn, $id, $source) {
+    $fields = 'first_name, middle_name, last_name, suffix, birthday, age, gender, id_number, email, username, street, barangay, city, province, country, zip_code, created_at';
+    if ($source === 'registrations') {
+        ensurePendingRegistrationsTable($conn);
+        $st = $conn->prepare("SELECT $fields, phone FROM pending_registrations WHERE id=? LIMIT 1");
+        $key = (string)(int)$id;
+    } else {
+        $st = $conn->prepare("SELECT $fields FROM users WHERE id_number=? AND (role='user' OR role IS NULL OR role='') LIMIT 1");
+        $key = userKey($id);
+    }
+    if (!$st) return null;
+    $st->bind_param('s', $key);
+    $st->execute();
+    $row = $st->get_result()->fetch_assoc();
+    $st->close();
+    return $row ?: null;
 }
 
 function ensureActionRequestTable($conn) {

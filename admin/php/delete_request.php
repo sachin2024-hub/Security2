@@ -127,6 +127,9 @@ $privMap = ['delete' => 'delete_user_player', 'block' => 'block_user', 'unblock'
 requirePrivilege($privMap[$requestType]);
 if ($type === 'account') {
     requireAdminAccountAccess($role, $targetId);
+    if (accountProfileIncomplete($conn, $targetId)) {
+        jsonResponse(['status' => 'error', 'message' => PROFILE_INCOMPLETE_MESSAGE], 403);
+    }
 }
 
 if ($action === 'preview') {

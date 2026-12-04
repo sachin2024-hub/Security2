@@ -114,7 +114,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.addEventListener('click', closeAcctMenus);
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAcctMenus(); });
   setInterval(() => {
-    if (document.querySelector('.modal-overlay.show')) return;
+    if (document.querySelector('.modal-overlay.show, .row-menu.open')) return;
     load();
   }, 4000);
   if (new URLSearchParams(location.search).get('create') === '1') {
@@ -148,6 +148,8 @@ async function load(page){
       document.getElementById('tbody').innerHTML='<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:2rem">'+(d && d.message ? esc(d.message) : 'Could not load accounts.')+'</td></tr>';
       return;
     }
+    // A refresh that was already in flight must not wipe a menu opened meanwhile.
+    if (!page && document.querySelector('.row-menu.open')) return;
     updatePendingBlockChip(d.pending_block_count);
     accountCache = {};
     document.getElementById('tbody').innerHTML=(d.accounts||[]).map(a=>{
@@ -166,15 +168,16 @@ async function load(page){
       ? `<button type="button" class="row-menu-item priv" onclick='closeAcctMenus();openAccountPrivileges(${qid})'><i class="fa-solid fa-user-shield"></i> Manage Privileges</button>`
       : '';
     const isBlocked = a.account_status === 'blocked';
-    // Created by Super Admin but not yet logged in / profile not completed: view only
-    const viewOnly = Number(a.pending_registration) === 1
-      || (role === 'admin' && a.registration_status && a.registration_status !== 'complete');
     const pending = a.pending_requests || [];
     const hasPending = pending.length > 0;
     const pendingBlock = a.pending_block || null;
     const pendingUnblock = a.pending_unblock || null;
     const pendingDelete = a.pending_delete || null;
     const uiStatus = accountUiStatus(a);
+    // View only while Inactive (not yet logged in) or while an Administrator profile is incomplete
+    const viewOnly = Number(a.pending_registration) === 1
+      || uiStatus === 'inactive'
+      || (role === 'admin' && a.registration_status && a.registration_status !== 'complete');
 
     let actionItems = '';
     if (uiStatus === 'pending_block' && pendingBlock?.id) {
@@ -297,6 +300,10 @@ async function edit(id) {
     alertBox('alert-box', 'This account is blocked. Unblock it before editing.', 'error');
     return;
   }
+  if (a.account_status === 'inactive') {
+    alertBox('alert-box', 'This account is view-only until it logs in and becomes Active.', 'error');
+    return;
+  }
   document.getElementById('e-id').value = a.id || a.id_number || '';
   document.getElementById('e-idn').value = a.id_number || a.employee_id || '';
   document.getElementById('e-fn').value = a.first_name || '';
@@ -417,10 +424,11 @@ async function viewDetails(id) {
   const viewEditBtn = document.getElementById('view-edit-btn');
   if (viewEditBtn) {
     const blocked = a.account_status === 'blocked';
-    const viewOnly = a.role === 'admin' && a.registration_status && a.registration_status !== 'complete';
+    const viewOnly = a.account_status === 'inactive'
+      || (a.role === 'admin' && a.registration_status && a.registration_status !== 'complete');
     viewEditBtn.disabled = blocked || viewOnly;
     viewEditBtn.title = viewOnly
-      ? 'View only until this Administrator logs in and completes their profile'
+      ? 'View only until this account logs in and becomes Active'
       : (blocked ? 'Unblock the account before editing' : '');
     viewEditBtn.onclick = (blocked || viewOnly) ? null : () => { closeModal('viewModal'); edit(id); };
   }

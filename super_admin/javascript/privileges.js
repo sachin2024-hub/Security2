@@ -273,7 +273,7 @@ async function loadAdmins(page) {
                 : 'Super Administrators have full access. Privileges are view only.'}</p>`
             : '';
         const aid = JSON.stringify(privKey(admin));
-        const action = isSA
+        const action = (isSA || status === 'inactive')
             ? `<button type="button" class="btn-set-priv" onclick='openPrivileges(${aid}, true)'>
                 <i class="fa-solid fa-eye"></i> View Privileges
             </button>`
@@ -442,7 +442,7 @@ function openPrivileges(id, readOnly) {
     }
     const isSA = admin.role === 'super_admin';
     renderGroups(isSA);
-    setPrivilegeViewMode(readOnly || isSA);
+    setPrivilegeViewMode(readOnly || isSA || admin.account_status === 'inactive');
     document.getElementById('priv-title').textContent = accountDisplayName(admin);
     const status = admin.account_status || 'active';
     const sub = viewOnly

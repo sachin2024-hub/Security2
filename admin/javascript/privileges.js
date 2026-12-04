@@ -294,6 +294,10 @@ function openPrivileges(id) {
         if (typeof alertBox === 'function') alertBox('alert-box', 'Unable to open privileges for this account.', 'error');
         return;
     }
+    if (admin.account_status === 'inactive') {
+        showPrivPopup('This account is view-only until it logs in and becomes Active.', 'Account is Inactive');
+        return;
+    }
     document.getElementById('priv-title').textContent = adminDisplayName(admin);
     document.getElementById('priv-sub').textContent = `${admin.employee_id || ''} · ${admin.username}`;
     document.getElementById('priv-avatar').textContent = initials(admin);

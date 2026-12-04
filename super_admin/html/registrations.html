@@ -6,45 +6,9 @@
     <meta name="viewport" content="width=device-width,initial-scale=1.0">
     <title>User Registration</title>
     <link rel="stylesheet" href="../css/panel.css?v=reasonbox1">
+    <link rel="stylesheet" href="../../css/user-registration.css?v=shared1">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <style>
-        .reg-card{background:#fff;border-radius:18px;box-shadow:0 4px 24px rgba(0,0,0,.07);border:1px solid #f1f5f9;overflow:visible}
-        .reg-card-head{padding:1.1rem 1.5rem 0;display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-        .reg-head-left{display:flex;align-items:center;gap:.6rem;padding-bottom:1.1rem}
-        .head-icon{width:36px;height:36px;border-radius:10px;background:#FFF7ED;color:#F97316;display:flex;align-items:center;justify-content:center;font-size:.9rem}
-        .reg-card-head h3{font-size:.95rem;color:#1e293b;font-weight:700}
-        .reg-tabs{display:flex;gap:.4rem;flex-wrap:wrap;padding-bottom:1.05rem}
-        .reg-tabs .tab-btn{padding:.42rem .95rem;border:1px solid #e2e8f0;background:#fff;border-radius:999px;cursor:pointer;font-size:.8rem;font-weight:700;color:#334155}
-        .reg-tabs .tab-btn.active{background:rgba(249,115,22,.28);color:#c2410c;border-color:transparent}
-        .reg-search{padding:1rem 1.5rem;background:#f8fafc;border-top:1px solid #f1f5f9;border-bottom:1px solid #f1f5f9;display:flex;gap:.65rem;flex-wrap:wrap;align-items:center}
-        .reg-search-wrap{display:flex;align-items:center;gap:.5rem;flex:1;min-width:220px;background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:.45rem .75rem}
-        .reg-search-wrap:focus-within{border-color:#0F172A;box-shadow:0 0 0 3px rgba(249,115,22,.12)}
-        .reg-search-wrap i{color:#94a3b8;font-size:.85rem}
-        .reg-search-wrap input{border:none;outline:none;font-size:.84rem;background:transparent;width:100%;color:#1e293b}
-        .reg-date-input{border:1px solid #e2e8f0;border-radius:10px;padding:.5rem .75rem;font-size:.84rem;background:#fff;color:#334155;outline:none;min-width:150px}
-        .reg-date-input:focus{border-color:#0F172A}
-        .btn-search{display:inline-flex;align-items:center;gap:.4rem;background:#F97316;color:#fff;border:none;border-radius:10px;padding:.52rem 1.1rem;font-size:.83rem;font-weight:700;cursor:pointer}
-        .btn-search:hover{opacity:.92}
-        .btn-reset{display:inline-flex;align-items:center;gap:.4rem;background:#fff;color:#c2410c;border:1.5px solid #F97316;border-radius:10px;padding:.48rem 1.05rem;font-size:.83rem;font-weight:700;cursor:pointer}
-        .btn-reset:hover{background:#fff7ed}
-        .reg-table-wrap{overflow:visible}
-        .reg-table{width:100%;border-collapse:collapse;font-size:.84rem}
-        .reg-table thead tr{background:linear-gradient(90deg,#FFF7ED,#F8FAFC)}
-        .reg-table th{padding:.75rem 1rem;text-align:left;font-size:.7rem;font-weight:800;letter-spacing:.5px;text-transform:uppercase;color:#0F172A;border-bottom:2px solid #FFEDD5;white-space:nowrap}
-        .reg-table td{padding:.75rem 1rem;border-bottom:1px solid #f8f6ff;vertical-align:middle}
-        .reg-table tbody tr:hover{background:#FFF7ED}
-        .reg-table tbody tr:last-child td{border-bottom:none}
-        .row-user{display:flex;align-items:center;gap:.6rem}
-        .row-avatar{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#0F172A,#F97316);color:#fff;font-size:.72rem;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;letter-spacing:.5px}
-        .row-name{font-weight:700;color:#1e293b;display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
-        .row-id{font-size:.75rem;color:#94a3b8;margin-top:.06rem}
-        .reg-table td.action-btns{white-space:nowrap}
-        .reg-table td.action-btns .btn{margin-right:.35rem}
-        .reg-empty{text-align:center;color:#94a3b8;padding:2.4rem 1rem}
-        .reg-empty i{display:block;font-size:1.6rem;color:#fdba74;margin-bottom:.55rem}
-        .acct-pager{padding:.35rem 1rem 1rem}
-    </style>
-<script src="../../javascript/sidebar-toggle.js?v=1"></script>
+    <script src="../../javascript/sidebar-toggle.js?v=1"></script>
 </head>
 
 <body data-page="registrations">
@@ -58,58 +22,61 @@
         <div class="main">
             <header class="topbar">
                 <h1>User Registration</h1>
-                <div><button class="btn btn-primary" onclick="logout()">Logout</button></div>
+                <div>
+                    <button type="button" class="rg-bell" id="rg-bell" aria-label="Pending registrations">
+                        <i class="fa-regular fa-bell" aria-hidden="true"></i><span id="rg-bell-count" hidden></span>
+                    </button>
+                    <button type="button" class="btn rg-logout" onclick="logout()">Logout</button>
+                </div>
             </header>
             <main class="page">
                 <div id="alert-box"></div>
-                <div class="reg-card">
-                    <div class="reg-card-head">
-                        <div class="reg-head-left">
-                            <div class="head-icon"><i class="fa-solid fa-user-check" id="reg-head-icon"></i></div>
-                            <h3 id="reg-card-title">Pending</h3>
-                        </div>
-                        <div class="reg-tabs tabs">
-                            <button class="tab-btn active" onclick="tab(this,'pending')">Pending</button>
-                            <button class="tab-btn" onclick="tab(this,'approved')">Approved Users</button>
-                            <button class="tab-btn" onclick="tab(this,'rejected')">Rejected</button>
-                        </div>
-                    </div>
-                    <div class="reg-search">
-                        <div class="reg-search-wrap">
-                            <i class="fa-solid fa-magnifying-glass"></i>
-                            <input type="text" id="user-search" placeholder="Search by name, username, email, or ID No...." autocomplete="off">
-                        </div>
-                        <input type="month" id="filter-month" class="reg-date-input" title="Month">
-                        <input type="date" id="filter-date" class="reg-date-input" title="Date">
-                        <button type="button" class="btn-search" onclick="searchUsers()"><i class="fa-solid fa-filter"></i> Filter</button>
-                        <button type="button" class="btn-reset" onclick="resetFilters()">Reset</button>
-                    </div>
-                    <div class="reg-table-wrap">
-                        <table class="reg-table" id="reg-table">
-                            <thead>
-                                <tr>
-                                    <th>ID No.</th>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Username</th>
-                                    <th>Registered</th>
-                                    <th id="reg-actions-th">Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbody"></tbody>
-                        </table>
-                    </div>
-                    <div class="acct-pager">
-                        <div id="pager" class="pager"></div>
-                    </div>
-                </div>
+                <section class="rg-card" aria-label="Registrations">
+                    <div id="rg-filters"></div>
+                    <div class="rg-table-wrap" id="rg-table" aria-live="polite"></div>
+                    <div class="rg-pager" id="rg-pager"></div>
+                </section>
             </main>
             <footer class="panel-footer">&copy; Caraga State University 2025</footer>
         </div>
     </div>
+
+    <div id="rg-bulk"></div>
+
+    <!-- Details drawer -->
+    <div class="rg-drawer-overlay" id="rg-drawer" hidden>
+        <aside class="rg-drawer" role="dialog" aria-modal="true" aria-labelledby="rg-drawer-title">
+            <header>
+                <h2 id="rg-drawer-title">Registration details</h2>
+                <button type="button" class="rg-icon-btn" id="rg-drawer-close" aria-label="Close details">
+                    <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+                </button>
+            </header>
+            <div class="rg-drawer-body" id="rg-drawer-body"></div>
+        </aside>
+    </div>
+
+    <!-- Reject modal -->
+    <div class="modal-overlay" id="rejectModal">
+        <div class="modal create-slim-modal" role="dialog" aria-modal="true" aria-labelledby="reject-title">
+            <h3 id="reject-title">Reject registration</h3>
+            <p class="slim-hint" id="reject-hint"></p>
+            <div class="form-group">
+                <label for="reject-reason">Reason (optional)</label>
+                <textarea id="reject-reason" rows="3" maxlength="500" placeholder="Why is this being rejected?"></textarea>
+            </div>
+            <div class="action-btns" style="margin-top:1rem">
+                <button type="button" class="btn btn-outline" id="reject-cancel">Cancel</button>
+                <button type="button" class="btn rg-btn-danger" id="reject-continue">Continue</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="rg-toasts" id="rg-toasts" role="status" aria-live="polite"></div>
+
     <script src="../javascript/common.js?v=audit1"></script>
     <script src="../../javascript/confirm-password.js?v=reason1"></script>
-    <script src="../javascript/registrations.js?v=idstr2"></script>
+    <script src="../../javascript/user-registration.js?v=shared1"></script>
 </body>
 
 </html>

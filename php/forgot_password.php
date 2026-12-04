@@ -9,7 +9,7 @@ require_once __DIR__ . '/mailer.php';
 ensurePasswordOtpTable($conn);
 
 /** OTP lifetime in seconds — must match frontend countdown source (expires_in from server). */
-define('OTP_TTL_SECONDS', 600);
+define('OTP_TTL_SECONDS', 300);
 
 $action = trim($_POST['action'] ?? $_GET['action'] ?? 'request');
 

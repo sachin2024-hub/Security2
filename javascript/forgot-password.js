@@ -61,7 +61,7 @@ document.addEventListener('DOMContentLoaded', function() {
                         const ms = data.expires_at < 1e12 ? data.expires_at * 1000 : data.expires_at;
                         sessionStorage.setItem('otpExpiresUntil', String(ms));
                     } else {
-                        sessionStorage.setItem('otpExpiresUntil', String(now + ((data.expires_in || 600) * 1000)));
+                        sessionStorage.setItem('otpExpiresUntil', String(now + ((data.expires_in || 300) * 1000)));
                     }
                     sessionStorage.removeItem('otpResendUntil');
                     window.location.href = 'verify-otp.html';

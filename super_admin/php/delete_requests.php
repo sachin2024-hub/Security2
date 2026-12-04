@@ -93,7 +93,7 @@ case 'list':
     }
     unset($r);
     list($rows, $total, $page, $pages, $perPage) = paginateArray($rows);
-    // Totals for the summary cards (same type filter, orphan rows hidden like the lists above).
+    // Totals for the status filter (same type filter, orphan rows hidden like the lists above).
     $counts = ['pending' => 0, 'approved' => 0, 'rejected' => 0, 'cancelled' => 0, 'all' => 0];
     $countSql = "SELECT dr.status, COUNT(*) total,
           SUM(TRIM(CAST(dr.target_id AS CHAR))<>'' AND TRIM(CAST(dr.target_id AS CHAR))<>'0') valid
@@ -109,7 +109,22 @@ case 'list':
         }
         $counts['all'] += (int)$c['valid'];
     }
-    jsonResponse(array_merge(['status' => 'success', 'requests' => $rows, 'counts' => $counts], paginationMeta($total, $page, $pages, $perPage)));
+    // Totals for the type filter, scoped to the selected status.
+    $typeCounts = ['block' => 0, 'delete' => 0, 'unblock' => 0, 'all' => 0];
+    $typeSql = "SELECT dr.request_type, COUNT(*) total,
+          SUM(TRIM(CAST(dr.target_id AS CHAR))<>'' AND TRIM(CAST(dr.target_id AS CHAR))<>'0') valid
+          FROM delete_requests dr
+          INNER JOIN users req ON CAST(dr.requested_by AS CHAR)=CAST(req.id_number AS CHAR)";
+    $byStatus = in_array($f, ['pending', 'approved', 'rejected', 'cancelled'], true);
+    if ($byStatus) $typeSql .= " WHERE dr.status='" . $conn->real_escape_string($f) . "'";
+    $typeResult = $conn->query($typeSql . ' GROUP BY dr.request_type');
+    while ($typeResult && ($c = $typeResult->fetch_assoc())) {
+        $type = $c['request_type'] ?: 'delete';
+        $n = (int)($byStatus && $f !== 'pending' ? $c['total'] : $c['valid']);
+        if (isset($typeCounts[$type])) $typeCounts[$type] += $n;
+        $typeCounts['all'] += $n;
+    }
+    jsonResponse(array_merge(['status' => 'success', 'requests' => $rows, 'counts' => $counts, 'type_counts' => $typeCounts], paginationMeta($total, $page, $pages, $perPage)));
 
 case 'approve':
     requireCurrentUserPassword($conn);

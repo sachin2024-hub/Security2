@@ -208,6 +208,7 @@ case 'block':
     $id=requestAccountId();
     if($id===currentUserId()) jsonResponse(['status'=>'error','message'=>'Cannot block yourself.'],400);
     if(!hasUserKey($id)) jsonResponse(['status'=>'error','message'=>'Invalid account.'],400);
+    if(accountProfileIncomplete($conn,$id)) jsonResponse(['status'=>'error','message'=>PROFILE_INCOMPLETE_MESSAGE],403);
     $reason=requireActionReason();
     $before=fetchLogActor($conn, $id);
     $target=accountLogTarget($conn, $id);
@@ -368,6 +369,7 @@ case 'delete':
     $id=requestAccountId();
     if($id===currentUserId()) jsonResponse(['status'=>'error','message'=>'Cannot delete yourself.'],400);
     if(!hasUserKey($id)) jsonResponse(['status'=>'error','message'=>'Invalid account.'],400);
+    if(accountProfileIncomplete($conn,$id)) jsonResponse(['status'=>'error','message'=>PROFILE_INCOMPLETE_MESSAGE],403);
     if (hasPendingAccountRequest($conn, $id)) {
         jsonResponse(['status'=>'error','message'=>'This account already has a pending request.'], 409);
     }

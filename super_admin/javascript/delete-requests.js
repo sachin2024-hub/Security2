@@ -1,5 +1,6 @@
 let cur = 'pending';
 let currentPage = 1;
+let curType = '';
 
 document.addEventListener('DOMContentLoaded', () => {
     load('pending', 1);
@@ -10,22 +11,19 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 10000);
 });
 
-const LIST_HEADINGS = {
-    pending:   ['Pending requests', 'These are waiting for your decision.'],
-    approved:  ['Approved requests', 'Requests that were accepted.'],
-    rejected:  ['Rejected requests', 'Requests that were declined.'],
-    cancelled: ['Cancelled requests', 'Requests withdrawn before a decision.'],
-    all:       ['All requests', 'Every request, newest first.']
-};
-
-function tab(btn, f) {
-    document.querySelectorAll('.rm-tab').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
+function setStatus(f) {
     cur = f;
-    const [title, sub] = LIST_HEADINGS[f] || LIST_HEADINGS.all;
-    document.getElementById('rm-title').textContent = title;
-    document.getElementById('rm-sub').textContent = sub;
+    document.getElementById('status-filter').value = f;
     load(f, 1);
+}
+
+function setType(btn) {
+    curType = btn.dataset.type;
+    document.querySelectorAll('.rm-type').forEach(b => {
+        b.classList.toggle('active', b === btn);
+        b.setAttribute('aria-pressed', String(b === btn));
+    });
+    load(cur, 1);
 }
 
 function goReqPage(p) { load(cur, p); }
@@ -33,10 +31,10 @@ function goReqPage(p) { load(cur, p); }
 async function load(f, page) {
     if (f) cur = f;
     if (page) currentPage = page;
-    const kind = encodeURIComponent(document.getElementById('type-filter')?.value || '');
+    const kind = encodeURIComponent(curType);
     const d = await api(`delete_requests.php?action=list&filter=${cur}&request_type=${kind}&${pagerQuery(currentPage)}`);
     renderCards(d.requests || []);
-    renderCounts(d.counts);
+    renderCounts(d.counts, d.type_counts);
     renderTablePager('pager', d, 'goReqPage');
 }
 
@@ -60,11 +58,18 @@ function renderCards(requests) {
         ${requests.map(r => buildRow(r)).join('')}`;
 }
 
-function renderCounts(counts) {
-    if (!counts) return;
-    document.querySelectorAll('[data-count]').forEach(el => {
-        el.textContent = Number(counts[el.dataset.count] || 0);
-    });
+function renderCounts(counts, typeCounts) {
+    if (counts) {
+        document.querySelectorAll('#status-filter option').forEach(opt => {
+            const text = `${opt.dataset.label} (${Number(counts[opt.value] || 0)})`;
+            if (opt.textContent !== text) opt.textContent = text;
+        });
+    }
+    if (typeCounts) {
+        document.querySelectorAll('[data-type-count]').forEach(el => {
+            el.textContent = Number(typeCounts[el.dataset.typeCount] || 0);
+        });
+    }
 }
 
 const REQUEST_KINDS = {
@@ -218,9 +223,7 @@ async function act(action, id, kind) {
     const d = await api('delete_requests.php', { method: 'POST', body: fd });
     alertBox('alert-box', d.message, d.status === 'success' ? 'success' : 'error');
     if (d.status === 'success' && action === 'approve') {
-        const btn = [...document.querySelectorAll('.rm-tab')].find(b => b.getAttribute('onclick')?.includes("'approved'"));
-        if (btn) { tab(btn, 'approved'); }
-        else load('approved', 1);
+        setStatus('approved');
     } else {
         load(cur, currentPage);
     }
